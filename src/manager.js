@@ -1,5 +1,7 @@
-import { exec } from 'child-process-promise'
-import { spawn } from 'child_process'
+import { exec as execCallback, spawn } from 'child_process'
+import { promisify } from 'util'
+
+const exec = promisify(execCallback)
 
 const PACKAGENAME = 'get-product-name'
 
