@@ -12,22 +12,29 @@ export default function (db) {
     res.render('confirm-account', { doc: row ? row.doc : undefined })
   })
 
-  router.post('/:code', async (req, res) => {
-    const { doc } = (await db.allDocs({ include_docs: true })).rows.find(
+  router.post('/:code', async (req, res, next) => {
+    const row = (await db.allDocs({ include_docs: true })).rows.find(
       ({ doc }) => doc.signupToken === req.params.code,
     )
 
-    if (doc.expiry < new Date().getTime())
+    const doc = row?.doc
+    if (!doc || !(doc.expiry > Date.now()))
       return res.redirect(`/confirm-account/${req.params.code}`)
 
     bcrypt.hash(req.body.password, null, null, async (err, passwordHash) => {
-      if (err) throw err
+      if (err) return next(err)
 
       doc.password = passwordHash
       delete doc.signupToken
       delete doc.expiry
 
-      await db.put(doc)
+      try {
+        await db.put(doc)
+      } catch (err) {
+        if (err.status === 409)
+          return res.redirect(`/confirm-account/${req.params.code}`)
+        return next(err)
+      }
 
       req.login({ _id: doc._id }, (err) => {
         if (err) {

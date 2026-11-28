@@ -18,6 +18,14 @@ export const strings = {
   ADMIN_SETTINGS_USERS_ADD_HEADER: 'Add user',
   ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER: 'john',
   ADMIN_SETTINGS_USERS_ADD_USERNAME: 'Username',
+  ADMIN_SETTINGS_USERS_ADD_EMAIL: 'Email for single sign-on (optional)',
+  ADMIN_SETTINGS_USERS_ADD_EMAIL_HELP:
+    'Enter the verified email address this person uses with your sign-in provider.',
+  ADMIN_SETTINGS_USERS_ADD_ERROR_EMAIL_INVALID: 'Enter a valid email address.',
+  ADMIN_SETTINGS_USERS_ADD_ERROR_EMAIL_EXISTS:
+    'Another user already has this sign-in email.',
+  ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EXISTS:
+    'This username is already in use.',
   ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY: 'Username cannot be empty.',
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     'Failed to remove: user is admin.',
@@ -74,6 +82,15 @@ export const strings = {
   ADMIN_USER_EDIT_RESET_PASSWORD_LINK_CANCEL: 'Cancel Password Reset Link',
   ADMIN_USER_EDIT_RESET_PASSWORD_LINK_CREATE: 'Create Password Reset Link',
   ADMIN_USER_EDIT_RESET_PASSWORD_LINK_REFRESH: 'Refresh Password Reset Link',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL: 'Sign-in email',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_HELP:
+    'The first sign-in with this verified email links the provider account. Leave blank to disable automatic linking.',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_LINKED:
+    'This account already has a linked sign-in provider.',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_SAVE: 'Save sign-in email',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_SAVED: 'Sign-in email saved.',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_CONFLICT:
+    'The account changed while saving. Please try again.',
   ADMIN_USER_EDIT_USERNAME: 'Username',
   BACK_BUTTON: 'Back',
   CONFIRM_ACCOUNT_EXPIRED:
@@ -145,6 +162,8 @@ export const strings = {
   PROFILE_SAVE_PFP_SUCCESS: 'Saved profile picture!',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Change Password',
   PROFILE_SECURITY: 'Security',
+  PROFILE_OIDC_PASSWORD_NEEDED:
+    'Ask an admin for a password reset link to set a password before unlinking single sign-on.',
   PROFILE_SECURITY_LINK_OIDC: `Link ${_CC.config.oidcProviderName} account`,
   PROFILE_SECURITY_UNLINK_OIDC: `Unlink ${_CC.config.oidcProviderName} account`,
   PROFILE_SHARED_INFORMATION: 'Shared Information',

@@ -6,6 +6,7 @@ services:
     build: .
     environment:
       NODE_ENV: development
+      SESSION_MAX_AGE: '${SESSION_MAX_AGE:-604800000}'
     ports:
       - 80:80
       - 9229:9229

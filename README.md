@@ -62,6 +62,8 @@ services:
       # (for weddings, birthdays, etc. only the admin account's list is accessible)
       # Set to 'true' to enable
       SINGLE_LIST: 'false'
+      # Fixed sign-in duration in milliseconds. Defaults to one week.
+      SESSION_MAX_AGE: '604800000'
       # Some websites (like walmart) send headers that are larger than 8MB in
       # length. If issues are encountered, set the node.js limit to a higher
       # number than 8192
@@ -101,7 +103,7 @@ DB_EXPOSE_PORT=
 PROXY_SERVER=
 # Secret string to store session cookies with. Automatically generated if not provided.
 SECRET=
-# How long a user is logged in (milliseconds). Defaults to one week.
+# Fixed sign-in duration in milliseconds. Defaults to one week.
 SESSION_MAX_AGE=604800000
 # The name of the site in the <title> and navigation bar
 SITE_TITLE=Christmas Community
@@ -160,6 +162,7 @@ MARKDOWN=false
 # OIDC_CLIENT_SECRET=
 # OIDC_AUTHORIZATION_URL=https://accounts.google.com/o/oauth2/auth
 # OIDC_TOKEN_URL=https://oauth2.googleapis.com/token
+# OIDC_USERINFO_URL=  # Optional when email claims are in the ID token
 # OIDC_ISSUER=https://accounts.google.com
 # OIDC_PROVIDER_NAME=Google
 # OIDC_AUTO_CREATE_USER=false
@@ -168,6 +171,8 @@ MARKDOWN=false
 # Profile picture upload max size in MB
 UPLOAD_PFP_MAX_SIZE=5
 ```
+
+The session timer starts at sign-in and keeps the same deadline during use. Sessions created before fixed timeouts were introduced require a fresh sign-in.
 
 ## Default Profile Pictures
 
@@ -182,6 +187,16 @@ npm start
 ## Setup
 
 Visit `/` on the HTTP server to add an admin account.
+
+### Adding users with single sign-on
+
+In **Admin Settings → Add user**, enter a username and the email address the person uses with your configured OIDC provider. On their first sign-in, the provider must return that email with `email_verified` set to `true` in the ID token or in a UserInfo response for the same subject. Email matching ignores case and surrounding whitespace. The person receives the existing wishlist and permissions for that username. Subsequent sign-ins use the linked provider identity even if the email changes.
+
+For an existing account, open **Admin Settings → Edit User** and set its **Sign-in email**. You can change or clear the email until the account links to its provider. The user can keep signing in with their existing password.
+
+Leave the email blank to invite someone with the usual password setup link. An invitation with an email also supports password setup. Claiming the account through OIDC retires any unused signup link. Signed-in users can still link their provider account from **Profile**. Set `OIDC_AUTO_CREATE_USER=true` only if people without invitations should also be able to create accounts through your provider.
+
+With profile pictures enabled, the app uses the Google photo on the next Google sign-in for accounts that still use a default avatar. Users can upload a custom photo at any time.
 
 ## Adding Sites
 

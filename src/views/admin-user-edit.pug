@@ -9,6 +9,21 @@ block title
 block content
   .columns
     .column
+      .box
+        h2= lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL')
+        if user.oauthConnections && user.oauthConnections.oidc
+          if user.oidcEmail
+            p= user.oidcEmail
+          p= lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL_LINKED')
+        else
+          form(action=`${config.base}admin-settings/edit/sign-in-email/${encodeURIComponent(user._id)}`, method='POST')
+            input(type='hidden', name='signInEmailToken', value=signInEmailToken)
+            .field
+              label.is-sr-only(for='sign-in-email')= lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL')
+              .control
+                input.input#sign-in-email(type='email', name='signInEmail', value=user.oidcEmail, maxlength='254', aria-describedby='sign-in-email-help')
+              p.help#sign-in-email-help= lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL_HELP')
+            button.button.is-primary(type='submit')= lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL_SAVE')
       if user.signupToken
         - const signupLink = `${_CC.config.base}confirm-account/${user.signupToken}`
         .box(style='overflow: hidden;')
