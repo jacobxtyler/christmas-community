@@ -31,6 +31,7 @@
     "express": "4.22.3",
     "express-fileupload": "^1.5.1",
     "express-pouchdb": "^4.2.0",
+    "express-rate-limit": "^8.7.5",
     "express-session": "^1.17.2",
     "get-product-name": "1",
     "jsdom": "^17.0.0",

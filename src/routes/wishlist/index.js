@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom'
 import { marked } from 'marked'
 
 import publicRoute from '../../middlewares/publicRoute.js'
+import rateLimit from '../../middlewares/rateLimit.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 
 const window = new JSDOM('').window
@@ -21,6 +22,7 @@ const totals = (wishlist) => {
 
 export default function (db) {
   const router = express.Router()
+  router.use(rateLimit)
 
   const wishlistManager = _CC.wishlistManager
 

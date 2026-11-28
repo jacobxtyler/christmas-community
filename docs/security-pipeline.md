@@ -66,7 +66,11 @@ is CI plus branch protection on `master`.
 - **Trivy image scan**: fixable HIGH or CRITICAL vulnerabilities in the final
   image, including the Node base image and OS packages, which CodeQL and npm
   audit cannot see.
-- **CodeQL**: static analysis of the JavaScript and TypeScript source.
+- **CodeQL**: static analysis of the JavaScript and TypeScript source. Its
+  `js/missing-rate-limiting` rule is satisfied by `src/middlewares/rateLimit.js`
+  (`express-rate-limit`), applied with `router.use(rateLimit)` at the top of the
+  wishlist, profile, and admin settings routers. New routers that hit the
+  database or filesystem should do the same.
 - **Dependabot**: opens PRs to keep dependencies current. Its PRs go through the
   same required checks as any other PR.
 

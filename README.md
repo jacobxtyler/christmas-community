@@ -114,6 +114,8 @@ SHORT_TITLE=Christmas
 ROOT_URL=/
 # Where to trust the X-Forwarded-For header from. Defaults to "loopback". Useful for proxying to docker.
 TRUST_PROXY=loopback
+# Max requests per client IP per 15 minutes to the wishlist, profile, and admin settings routes
+RATE_LIMIT_MAX=300
 # Any theme from https://jenil.github.io/bulmaswatch
 BULMASWATCH=default
 # Set to false to disable update notices

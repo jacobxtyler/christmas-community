@@ -3,6 +3,7 @@ import {
   normalizeEmail,
   updateSignInEmail,
 } from '../oidc/accounts.js'
+import rateLimit from '../../middlewares/rateLimit.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
@@ -19,6 +20,7 @@ const SECRET_TOKEN_LIFETIME =
 
 export default function ({ db, config, ensurePfp }) {
   const router = express.Router()
+  router.use(rateLimit)
 
   router.get('/', verifyAuth(), (req, res) => {
     if (!req.user.admin) return res.redirect('/')

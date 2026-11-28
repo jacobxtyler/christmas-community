@@ -1,3 +1,4 @@
+import rateLimit from '../../middlewares/rateLimit.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import bcrypt from 'bcrypt-nodejs'
 import express from 'express'
@@ -13,6 +14,7 @@ import {
 
 export default function ({ db, config, ensurePfp }) {
   const router = express.Router()
+  router.use(rateLimit)
 
   router.get('/', requireAccount, async (req, res, next) => {
     try {
