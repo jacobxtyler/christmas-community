@@ -28,8 +28,10 @@ is CI plus branch protection on `master`.
 
 1. Enable the local hook in each clone:
    `git config core.hooksPath .githooks`
-2. Install [Trivy](https://trivy.dev) so `npm run verify` can scan the image.
-   Without it, that step prints a notice and is skipped.
+2. Trivy is optional locally. `npm run verify` uses an installed `trivy` if
+   there is one, otherwise it runs the `aquasec/trivy` Docker image against an
+   exported image tarball (no Docker socket mount). The first run downloads the
+   vulnerability database into the `trivy-cache` Docker volume.
 3. In GitHub settings:
    - Branch protection on `master`: require PRs and require the status checks
      `Test`, `Dependency review`, `Build and scan image`, `Run linters`, and
@@ -47,7 +49,7 @@ is CI plus branch protection on `master`.
    (`feat:`, `fix:`, `chore:` ...). `version.yml` derives the version bump from
    them.
 3. `git push` runs the quick checks. Skip once with `SKIP_VERIFY=1 git push`.
-4. Before opening the PR, run `npm run verify` (needs Docker; Trivy optional).
+4. Before opening the PR, run `npm run verify` (needs Docker; runs Trivy via Docker if not installed).
 5. Open a PR to `master`. Wait for all required checks to pass, then merge.
 6. After merge, `version.yml` tags a release and `publish.yml` publishes the
    image only if `ci.yml` passes again on the tag.
@@ -88,3 +90,7 @@ is CI plus branch protection on `master`.
   `package.json` were edited, to keep merging from `upstream` easy.
 - Some upstream workflows are gated to `Wingysam/Christmas-Community` and are
   inert on this fork (`contributors.yml`, lint auto-fix).
+- The Dockerfile upgrades the npm bundled in the Node base image, because the
+  app runs `npm` at runtime and the bundled copy has lagged behind security
+  fixes. Dependabot's Docker updates only change the base image tag, so bump the
+  pinned npm version in the Dockerfile too when the image scan flags npm.

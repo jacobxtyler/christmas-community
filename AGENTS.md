@@ -24,4 +24,4 @@ or release behavior. It describes the full flow and which checks run where.
 
 - `npm test`: build and run tests
 - `npx eslint` and `npx prettier . --check`: lint and format
-- `npm run verify`: full local checks including Docker build and Trivy scan
+- `npm run verify`: full local checks including Docker build and Trivy scan (Trivy runs via Docker if not installed)
