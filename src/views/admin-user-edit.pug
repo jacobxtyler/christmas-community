@@ -1,4 +1,5 @@
 extends layout.pug
+include includes/profile-picture.pug
 
 block title
   h1(style="margin-bottom: 0;")
@@ -9,6 +10,11 @@ block title
 block content
   .columns
     .column
+      if config.pfp
+        - const target = encodeURIComponent(user._id)
+        .box
+          h2= lang('PROFILE_PFP_LABEL')
+          +profilePicture(user.pfp, `admin-settings/edit/upload-pfp/${target}`, `admin-settings/edit/remove-pfp/${target}`)
       .box
         h2= lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL')
         if user.oauthConnections && user.oauthConnections.oidc

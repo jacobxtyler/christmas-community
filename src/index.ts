@@ -25,6 +25,7 @@ import {
   oidcIdentity,
   signInWithOidc,
 } from './routes/oidc/accounts.js'
+import { oidcStateStore } from './routes/oidc/state.js'
 
 // from https://github.com/ai/nanoid/blob/main/url-alphabet/index.js
 const nanoidWithoutUnderscores = customAlphabet(
@@ -52,7 +53,7 @@ app.use((req, res, next) => {
   next()
 })
 
-app.use('/uploads', express.static(_CC.uploadDir))
+app.use(config.base + 'uploads', express.static(_CC.uploadDir))
 
 const db = _CC.usersDb
 
@@ -98,8 +99,11 @@ if (config.oidcEnabled) {
         clientSecret: config.oidcClientSecret,
         callbackURL: config.rootUrl + 'auth/oidc/redirect',
         skipUserProfile: !config.oidcUserInfoURL,
+        passReqToCallback: true,
+        store: oidcStateStore,
       },
       async (
+        req,
         issuer,
         userInfoProfile,
         idProfile,
@@ -117,6 +121,7 @@ if (config.oidcEnabled) {
             idProfile,
             idToken,
           )
+          if (req.isGooglePhotoImport) return done(null, identity)
           const user = await signInWithOidc(db, config, identity)
           if (user) return done(null, user)
           return done(null, false, {

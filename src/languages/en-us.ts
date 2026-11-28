@@ -172,13 +172,29 @@ export const strings = {
   PROFILE_SWEATER_SIZE: 'Blouse/Sweater Size',
   PROFILE_TITLE: (name) => `Profile Settings - ${name}`,
   PROFILE_UPDATE_INFO_SUCCESS: 'Updated shared information!',
+  PROFILE_PFP_LABEL: 'Profile picture',
   PROFILE_PFP_UPLOAD: 'Upload profile picture',
   PROFILE_PFP_UPLOAD_NO_FILE: 'No file selected',
   PROFILE_PFP_UPLOAD_FILE_TYPE:
     'Only .png, .jpg, and .jpeg formats are allowed',
-  PROFILE_PFP_UPLOAD_FILE_SIZE: `Image exceeds maximum allowed size of ${_CC.config.maxUploadPfpSize} MB`,
+  PROFILE_PFP_UPLOAD_FILE_SIZE: `Image exceeds maximum allowed size of ${_CC.config.pfpUploadMaxSize} MB`,
   PROFILE_PFP_UPLOAD_SUCCESS: 'Profile picture uploaded',
   PROFILE_PFP_UPLOAD_ERROR: 'Failed to upload profile picture',
+  PROFILE_PFP_REMOVE: 'Remove profile picture',
+  PROFILE_PFP_REMOVE_SUCCESS: 'Profile picture removed',
+  PROFILE_PFP_REMOVE_ERROR: 'Failed to remove profile picture',
+  PROFILE_PFP_GOOGLE_USE: 'Use Google photo',
+  PROFILE_PFP_GOOGLE_SUCCESS: 'Google photo imported',
+  PROFILE_PFP_GOOGLE_CANCELLED: 'Google photo import was cancelled.',
+  PROFILE_PFP_GOOGLE_ACCOUNT:
+    'Use the Google account linked to your profile to import its photo.',
+  PROFILE_PFP_GOOGLE_MISSING: 'Google did not provide a usable profile photo.',
+  PROFILE_PFP_GOOGLE_CHANGED:
+    'Your profile picture changed during import. Start again to replace it.',
+  PROFILE_PFP_GOOGLE_STATE:
+    'The Google photo request expired or could not be verified. Please try again.',
+  PROFILE_PFP_GOOGLE_ERROR:
+    'Could not import the Google photo. Please try again.',
   RESET_PASSWORD_BUTTON: 'Reset Password',
   RESET_PASSWORD_GREETING_EXPIRED:
     'Your reset link has expired. Please ask for a new one.',
