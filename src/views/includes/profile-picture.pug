@@ -1,0 +1,23 @@
+mixin profilePicture(picture, uploadPath, removePath, googlePath)
+  .columns
+    .column.is-narrow(style='width: 10em;')
+      figure.image.is-square
+        img.is-rounded(src=_CC.getUrlForPfp(picture), alt=lang('PROFILE_PFP_LABEL'), referrerpolicy='no-referrer', style='object-fit: cover;')
+    .column
+      form.mb-3(action=config.base + uploadPath, method='POST', enctype='multipart/form-data')
+        input(type='hidden', name='pictureToken', value=pictureToken)
+        .field
+          label.is-sr-only(for='profile-picture')= lang('PROFILE_PFP_UPLOAD')
+          input#profile-picture.input(type='file', name='profilePicture', accept='image/png,image/jpeg,image/jpg', required)
+        button.button.is-primary(type='submit')
+          span.icon
+            i.fas.fa-upload
+          span= lang('PROFILE_PFP_UPLOAD')
+      if picture.file || picture.url
+        form.mb-3(action=config.base + removePath, method='POST')
+          input(type='hidden', name='pictureToken', value=pictureToken)
+          button.button(type='submit')= lang('PROFILE_PFP_REMOVE')
+      if googlePath
+        form(action=config.base + googlePath, method='POST')
+          input(type='hidden', name='pictureToken', value=pictureToken)
+          button.button(type='submit')= lang('PROFILE_PFP_GOOGLE_USE')
