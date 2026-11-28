@@ -174,9 +174,11 @@ UPLOAD_PFP_MAX_SIZE=5
 
 The session timer starts at sign-in and keeps the same deadline during use. Sessions created before fixed timeouts were introduced require a fresh sign-in.
 
-## Default Profile Pictures
+## Profile Pictures
 
-To replace the default snowman profile pictures, replace the files in `static/img/default-pfps`. In docker, mount `/usr/src/app/src/static/img/default-pfps`.
+In **My Profile**, upload a PNG or JPEG, or select **Remove profile picture** to return to a default snowman. In **Admin Settings → Edit User**, admins can upload, replace, or remove the selected user’s picture. Set `PFP=false` to disable profile pictures.
+
+To replace the default snowman profile pictures, replace the files in `src/static/img/default-pfps`. In docker, mount `/usr/src/app/src/static/img/default-pfps`.
 
 ## Startup
 
@@ -196,7 +198,7 @@ For an existing account, open **Admin Settings → Edit User** and set its **Sig
 
 Leave the email blank to invite someone with the usual password setup link. An invitation with an email also supports password setup. Claiming the account through OIDC retires any unused signup link. Signed-in users can still link their provider account from **Profile**. Set `OIDC_AUTO_CREATE_USER=true` only if people without invitations should also be able to create accounts through your provider.
 
-With profile pictures enabled, the app uses the Google photo on the next Google sign-in for accounts that still use a default avatar. Users can upload a custom photo at any time.
+With profile pictures enabled, Google sign-in can fill in an automatically assigned snowman. If you remove your picture, routine Google sign-ins keep the snowman you chose. To import your current Google photo at any time, select **Use Google photo** in **My Profile** and continue with your linked Google account. This uses the same Google redirect URI as sign-in.
 
 ## Adding Sites
 

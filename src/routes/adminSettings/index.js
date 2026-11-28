@@ -6,6 +6,7 @@ import {
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
+import { pictureFormToken, registerPictureRoutes } from '../profile/picture.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -16,7 +17,7 @@ const SECRET_TOKEN_LIFETIME =
   24 * // hours
   7 // days
 
-export default function ({ db, ensurePfp }) {
+export default function ({ db, config, ensurePfp }) {
   const router = express.Router()
 
   router.get('/', verifyAuth(), (req, res) => {
@@ -81,16 +82,24 @@ export default function ({ db, ensurePfp }) {
     }
   })
 
-  router.get('/edit/:userToEdit', verifyAuth(), async (req, res) => {
+  router.get('/edit/:userToEdit', verifyAuth(), async (req, res, next) => {
     if (!req.user.admin) return res.redirect('/')
-    const doc = await db.get(req.params.userToEdit)
-    delete doc.password
-    if (!doc.oauthConnections?.oidc) req.session.signInEmailToken ??= nanoid()
-    res.render('admin-user-edit', {
-      user: doc,
-      signInEmailToken: req.session.signInEmailToken,
-    })
+    try {
+      const doc = await db.get(req.params.userToEdit)
+      if (config.pfp && !doc.pfp) doc.pfp = await ensurePfp(doc._id)
+      delete doc.password
+      if (!doc.oauthConnections?.oidc) req.session.signInEmailToken ??= nanoid()
+      res.render('admin-user-edit', {
+        user: doc,
+        signInEmailToken: req.session.signInEmailToken,
+        pictureToken: config.pfp ? pictureFormToken(req) : null,
+      })
+    } catch (error) {
+      next(error)
+    }
   })
+
+  registerPictureRoutes(router, { db, config, admin: true })
 
   router.post(
     '/edit/sign-in-email/:userToEdit',

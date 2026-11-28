@@ -164,13 +164,30 @@ export const strings = {
   PROFILE_SWEATER_SIZE: 'Taille de chemisier/pull',
   PROFILE_TITLE: (name) => `Paramètres de profil - ${name}`,
   PROFILE_UPDATE_INFO_SUCCESS: 'Informations partagées mises à jour !',
+  PROFILE_PFP_LABEL: 'Photo de profil',
   PROFILE_PFP_UPLOAD: 'Téléverser une photo de profil',
   PROFILE_PFP_UPLOAD_NO_FILE: 'Aucun fichier sélectionné',
   PROFILE_PFP_UPLOAD_FILE_TYPE:
     'Seulement les formats .png, .jpg, and .jpeg sont autorisés',
-  PROFILE_PFP_UPLOAD_FILE_SIZE: `L'image excède la taille maximum autorisée de ${_CC.config.maxUploadPfpSize} MB`,
+  PROFILE_PFP_UPLOAD_FILE_SIZE: `L'image excède la taille maximum autorisée de ${_CC.config.pfpUploadMaxSize} Mo`,
   PROFILE_PFP_UPLOAD_SUCCESS: 'Photo de profil mise à jour',
   PROFILE_PFP_UPLOAD_ERROR: 'Echec du téléversement de la photo de profil',
+  PROFILE_PFP_REMOVE: 'Supprimer la photo de profil',
+  PROFILE_PFP_REMOVE_SUCCESS: 'Photo de profil supprimée',
+  PROFILE_PFP_REMOVE_ERROR: 'Impossible de supprimer la photo de profil.',
+  PROFILE_PFP_GOOGLE_USE: 'Utiliser la photo Google',
+  PROFILE_PFP_GOOGLE_SUCCESS: 'Photo Google importée',
+  PROFILE_PFP_GOOGLE_CANCELLED:
+    'L’importation de la photo Google a été annulée.',
+  PROFILE_PFP_GOOGLE_ACCOUNT:
+    'Utilisez le compte Google associé à votre profil pour importer sa photo.',
+  PROFILE_PFP_GOOGLE_MISSING:
+    'Google n’a fourni aucune photo de profil utilisable.',
+  PROFILE_PFP_GOOGLE_CHANGED:
+    'Votre photo de profil a changé pendant l’importation. Relancez l’importation pour la remplacer.',
+  PROFILE_PFP_GOOGLE_STATE:
+    'La demande d’importation a expiré ou n’a pas pu être vérifiée. Réessayez.',
+  PROFILE_PFP_GOOGLE_ERROR: 'Impossible d’importer la photo Google. Réessayez.',
   RESET_PASSWORD_BUTTON: 'Réinitialiser le mot de passe',
   RESET_PASSWORD_GREETING_EXPIRED:
     'Votre lien de réinitialisation a expiré. Veuillez en demander un nouveau.',

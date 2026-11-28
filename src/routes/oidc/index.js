@@ -1,7 +1,9 @@
 import passport from 'passport'
 import express from 'express'
+import { finishGooglePhotoImport } from './googlePhoto.js'
+import { isGooglePhotoCallback } from './state.js'
 
-export default function ({ db }) {
+export default function ({ db, config }) {
   const router = express.Router()
 
   router.get(
@@ -12,15 +14,17 @@ export default function ({ db }) {
   )
 
   // Callback route once OIDC has authenticated the user
-  router.get(
-    '/redirect',
-    passport.authenticate('oidc-login', {
-      successRedirect: '/',
-      failureRedirect: '/login',
-      failureMessage: 'Unable to sign-in using OIDC',
-      failureFlash: true,
-    }),
-  )
+  const finishSignIn = passport.authenticate('oidc-login', {
+    successRedirect: '/',
+    failureRedirect: '/login',
+    failureMessage: 'Unable to sign-in using OIDC',
+    failureFlash: true,
+  })
+  router.get('/redirect', (req, res, next) => {
+    if (isGooglePhotoCallback(req))
+      return finishGooglePhotoImport(db, config, req, res, next)
+    return finishSignIn(req, res, next)
+  })
 
   router.use(['/link', '/unlink'], (req, res, next) => {
     if (!req.isAuthenticated()) return res.redirect('/login')
