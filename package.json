@@ -10,6 +10,7 @@
     "dev": "nodemon --watch src -e ts,js --exec 'npm run build && node built/index.js'",
     "postinstall": "node postinstall.cjs",
     "build": "tsc",
+    "verify": "./scripts/verify.sh",
     "release": "docker buildx build . --platform linux/amd64,linux/arm64 -t wingysam/christmas-community -t wingysam/christmas-community:$(./node_modules/node-jq/bin/jq -r .version < package.json) --push"
   },
   "author": "Wingysam <wingysam+git@gmail.com>",
@@ -23,19 +24,18 @@
     "body-parser": "^1.18.3",
     "bulmaswatch": "^0.8.1",
     "chalk": "^4.1.2",
-    "child-process-promise": "^2.2.1",
     "connect-flash": "^0.1.1",
     "cookie-parser": "^1.4.6",
     "dompurify": "^2.3.1",
     "dotenv": "^10.0.0",
-    "express": "4.17.1",
+    "express": "4.22.3",
     "express-fileupload": "^1.5.1",
     "express-pouchdb": "^4.2.0",
     "express-session": "^1.17.2",
     "get-product-name": "1",
     "jsdom": "^17.0.0",
     "lodash": "^4.17.20",
-    "marked": "^3.0.3",
+    "marked": "^18.3.0",
     "memdown": "^6.0.0",
     "mkdirp": "^1.0.4",
     "moment": "^2.29.1",
@@ -64,5 +64,8 @@
     "prettier": "^3.4.2",
     "typescript": "^5.3.3",
     "typescript-eslint": "^8.21.0"
+  },
+  "overrides": {
+    "cross-spawn": "^7.0.6"
   }
 }
