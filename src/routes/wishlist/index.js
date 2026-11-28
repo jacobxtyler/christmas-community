@@ -1,7 +1,7 @@
 import createDOMPurify from 'dompurify'
 import express from 'express'
 import { JSDOM } from 'jsdom'
-import marked from 'marked'
+import { marked } from 'marked'
 
 import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
