@@ -31,16 +31,42 @@ function usersWithSubject(db, subject) {
   return db.find({ selector: { 'oauthConnections.oidc': subject }, limit: 2 })
 }
 
+async function isEmailAvailable(db, email, username) {
+  const { docs } = await usersWithEmail(db, email)
+  return docs.every((user) => user._id === username)
+}
+
+function setPendingEmail(user, email) {
+  if (email) {
+    user.oidcEmail = email
+    user.oidcAutoLinkPending = true
+  } else {
+    delete user.oidcEmail
+    delete user.oidcAutoLinkPending
+  }
+}
+
 export function addInvitedUser(db, user, email) {
   return withAccountWrite(async () => {
     if (email) {
-      const { docs } = await usersWithEmail(db, email)
-      if (docs.length) return false
-      user.oidcEmail = email
-      user.oidcAutoLinkPending = true
+      if (!(await isEmailAvailable(db, email, null))) return false
+      setPendingEmail(user, email)
     }
     await db.put(user)
     return true
+  })
+}
+
+export function updateSignInEmail(db, username, email) {
+  return withAccountWrite(async () => {
+    const user = await db.get(username)
+    if (user.oauthConnections?.oidc) return 'linked'
+    if (email && !(await isEmailAvailable(db, email, username))) {
+      return 'duplicate'
+    }
+    setPendingEmail(user, email)
+    await db.put(user)
+    return 'saved'
   })
 }
 

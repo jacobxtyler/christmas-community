@@ -192,6 +192,8 @@ Visit `/` on the HTTP server to add an admin account.
 
 In **Admin Settings → Add user**, enter a username and the email address the person uses with your configured OIDC provider. On their first sign-in, the provider must return that email with `email_verified` set to `true` in the ID token or in a UserInfo response for the same subject. Email matching ignores case and surrounding whitespace. The person receives the existing wishlist and permissions for that username. Subsequent sign-ins use the linked provider identity even if the email changes.
 
+For an existing account, open **Admin Settings → Edit User** and set its **Sign-in email**. You can change or clear the email until the account links to its provider. The user can keep signing in with their existing password.
+
 Leave the email blank to invite someone with the usual password setup link. An invitation with an email also supports password setup. Claiming the account through OIDC retires any unused signup link. Signed-in users can still link their provider account from **Profile**. Set `OIDC_AUTO_CREATE_USER=true` only if people without invitations should also be able to create accounts through your provider.
 
 With profile pictures enabled, the app uses the Google photo on the next Google sign-in for accounts that still use a default avatar. Users can upload a custom photo at any time.

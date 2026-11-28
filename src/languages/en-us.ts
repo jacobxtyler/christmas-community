@@ -83,6 +83,14 @@ export const strings = {
   ADMIN_USER_EDIT_RESET_PASSWORD_LINK_CREATE: 'Create Password Reset Link',
   ADMIN_USER_EDIT_RESET_PASSWORD_LINK_REFRESH: 'Refresh Password Reset Link',
   ADMIN_USER_EDIT_SIGN_IN_EMAIL: 'Sign-in email',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_HELP:
+    'The first sign-in with this verified email links the provider account. Leave blank to disable automatic linking.',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_LINKED:
+    'This account already has a linked sign-in provider.',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_SAVE: 'Save sign-in email',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_SAVED: 'Sign-in email saved.',
+  ADMIN_USER_EDIT_SIGN_IN_EMAIL_CONFLICT:
+    'The account changed while saving. Please try again.',
   ADMIN_USER_EDIT_USERNAME: 'Username',
   BACK_BUTTON: 'Back',
   CONFIRM_ACCOUNT_EXPIRED:

@@ -9,6 +9,7 @@ import {
   normalizeEmail,
   oidcIdentity,
   signInWithOidc,
+  updateSignInEmail,
 } from '../src/routes/oidc/accounts.js'
 
 PouchDB.plugin(pouchFind)
@@ -218,6 +219,65 @@ test('creates an unmatched account only with open registration', async (t) => {
   assert.equal(user.admin, false)
   assert.deepEqual(user.wishlist, [])
   assert.equal((await signInWithOidc(db, config, identity()))._id, user._id)
+})
+
+test('enables automatic linking for an existing password account without changing its data', async (t) => {
+  const db = database(t)
+  const existing = {
+    _id: 'existing-account',
+    password: 'existing-hash',
+    admin: true,
+    wishlist: [{ id: 'gift' }],
+  }
+  await db.put(existing)
+  assert.equal(await updateSignInEmail(db, existing._id, email), 'saved')
+  assert.equal(
+    await signInWithOidc(db, config, identity({ email_verified: false })),
+    false,
+  )
+  const linked = await signInWithOidc(db, config, identity())
+  assert.equal(linked._id, existing._id)
+  assert.equal(linked.password, existing.password)
+  assert.deepEqual(linked.wishlist, existing.wishlist)
+  assert.equal(linked.admin, true)
+  assert.equal(
+    await updateSignInEmail(db, existing._id, 'new@example.com'),
+    'linked',
+  )
+  assert.equal(await updateSignInEmail(db, existing._id, null), 'linked')
+  assert.equal((await db.get(existing._id)).oidcEmail, email)
+  assert.equal((await db.info()).doc_count, 1)
+})
+
+test('shares email uniqueness with new invitations and releases a cleared email', async (t) => {
+  const db = database(t)
+  await db.put({ _id: 'existing-account' })
+  await addInvitedUser(db, { _id: 'invited-user' }, email)
+  assert.equal(
+    await updateSignInEmail(db, 'existing-account', email),
+    'duplicate',
+  )
+  const newEmail = 'new@example.com'
+  assert.equal(
+    await updateSignInEmail(db, 'existing-account', newEmail),
+    'saved',
+  )
+  assert.equal(await addInvitedUser(db, { _id: 'other-user' }, newEmail), false)
+  assert.equal(
+    await updateSignInEmail(db, 'existing-account', newEmail),
+    'saved',
+  )
+  assert.equal(await updateSignInEmail(db, 'existing-account', null), 'saved')
+  assert.equal((await db.get('existing-account')).oidcEmail, undefined)
+  assert.equal(
+    (await db.get('existing-account')).oidcAutoLinkPending,
+    undefined,
+  )
+  assert.equal(
+    await signInWithOidc(db, config, identity({ email: newEmail })),
+    false,
+  )
+  assert.equal(await addInvitedUser(db, { _id: 'other-user' }, newEmail), true)
 })
 
 test('accepts Google avatar URLs from the ID token or matching UserInfo', () => {

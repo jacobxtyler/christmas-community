@@ -1,4 +1,8 @@
-import { addInvitedUser, normalizeEmail } from '../oidc/accounts.js'
+import {
+  addInvitedUser,
+  normalizeEmail,
+  updateSignInEmail,
+} from '../oidc/accounts.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
@@ -81,8 +85,58 @@ export default function ({ db, ensurePfp }) {
     if (!req.user.admin) return res.redirect('/')
     const doc = await db.get(req.params.userToEdit)
     delete doc.password
-    res.render('admin-user-edit', { user: doc })
+    if (!doc.oauthConnections?.oidc) req.session.signInEmailToken ??= nanoid()
+    res.render('admin-user-edit', {
+      user: doc,
+      signInEmailToken: req.session.signInEmailToken,
+    })
   })
+
+  router.post(
+    '/edit/sign-in-email/:userToEdit',
+    verifyAuth(),
+    async (req, res, next) => {
+      if (!req.user.admin) return res.redirect('/')
+      const { signInEmail, signInEmailToken } = req.body
+      if (
+        !req.session.signInEmailToken ||
+        signInEmailToken !== req.session.signInEmailToken
+      )
+        return res.sendStatus(403)
+
+      const username = req.params.userToEdit
+      const redirect = `/admin-settings/edit/${encodeURIComponent(username)}`
+      const email = normalizeEmail(signInEmail)
+      if (typeof signInEmail !== 'string' || (signInEmail.trim() && !email)) {
+        req.flash(
+          'error',
+          _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_EMAIL_INVALID'),
+        )
+        return res.redirect(redirect)
+      }
+
+      try {
+        const result = await updateSignInEmail(db, username, email)
+        if (result === 'linked') {
+          req.flash('error', _CC.lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL_LINKED'))
+        } else if (result === 'duplicate') {
+          req.flash(
+            'error',
+            _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_EMAIL_EXISTS'),
+          )
+        } else {
+          req.flash('success', _CC.lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL_SAVED'))
+        }
+        return res.redirect(redirect)
+      } catch (error) {
+        if (error.status === 409) {
+          req.flash('error', _CC.lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL_CONFLICT'))
+          return res.redirect(redirect)
+        }
+        return next(error)
+      }
+    },
+  )
 
   router.post(
     '/edit/refresh-signup-token/:userToEdit',
