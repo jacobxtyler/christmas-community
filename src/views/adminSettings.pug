@@ -27,9 +27,14 @@ block content
       p.has-text-danger#error-label= add_user_error
       label.label= lang('ADMIN_SETTINGS_USERS_ADD_USERNAME')
       .control.has-icons-left
-        input.input(type='text', name='newUserUsername', placeholder=lang('ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER'))
+        input.input(type='text', name='newUserUsername', value=newUserUsername, placeholder=lang('ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER'))
         span.icon.is-small.is-left
           i.fas.fa-user
+    .field
+      label.label(for='newUserEmail')= lang('ADMIN_SETTINGS_USERS_ADD_EMAIL')
+      .control
+        input.input#newUserEmail(type='email', name='newUserEmail', value=newUserEmail, maxlength='254')
+      p.help= lang('ADMIN_SETTINGS_USERS_ADD_EMAIL_HELP')
     .field
       .control
         input.button.is-primary(type='submit' value=lang('ADMIN_SETTINGS_USERS_ADD_BUTTON'))

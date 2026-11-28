@@ -5,6 +5,8 @@ block title
     a(href='..') &lt;
     | #{config.siteTitle}
   p= lang('ADMIN_USER_EDIT_EDITING_USER', user._id)
+  if user.oidcEmail
+    p #{lang('ADMIN_USER_EDIT_SIGN_IN_EMAIL')}: #{user.oidcEmail}
 
 block content
   .columns

@@ -1,3 +1,4 @@
+import { addInvitedUser, normalizeEmail } from '../oidc/accounts.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
@@ -28,38 +29,52 @@ export default function ({ db, ensurePfp }) {
       })
   })
 
-  router.post('/add', verifyAuth(), async (req, res) => {
+  router.post('/add', verifyAuth(), async (req, res, next) => {
     if (!req.user.admin) return res.redirect('/')
+    const { newUserUsername, newUserEmail = '' } = req.body
+    const username =
+      typeof newUserUsername === 'string' && newUserUsername.trim()
+    const email = normalizeEmail(newUserEmail)
 
-    const username = req.body.newUserUsername.trim()
-    if (!username) {
-      return db
-        .allDocs({ include_docs: true })
-        .then((docs) => {
-          res.render('adminSettings', {
-            add_user_error: _CC.lang(
-              'ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY',
-            ),
-            title: _CC.lang('ADMIN_SETTINGS_HEADER'),
-            users: docs.rows,
-          })
-        })
-        .catch((err) => {
-          throw err
-        })
+    async function showError(key) {
+      const { rows } = await db.allDocs({ include_docs: true })
+      res.render('adminSettings', {
+        add_user_error: _CC.lang(key),
+        title: _CC.lang('ADMIN_SETTINGS_HEADER'),
+        users: rows,
+        newUserUsername: username,
+        newUserEmail: typeof newUserEmail === 'string' ? newUserEmail : '',
+      })
     }
 
-    await db.put({
-      _id: username,
-      admin: false,
-      wishlist: [],
-
-      signupToken: nanoid(SECRET_TOKEN_LENGTH),
-      expiry: new Date().getTime() + SECRET_TOKEN_LIFETIME,
-    })
-
-    await ensurePfp(username)
-    res.redirect(`/admin-settings/edit/${req.body.newUserUsername.trim()}`)
+    try {
+      if (!username)
+        return await showError('ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY')
+      if (typeof newUserEmail !== 'string' || (newUserEmail.trim() && !email)) {
+        return await showError('ADMIN_SETTINGS_USERS_ADD_ERROR_EMAIL_INVALID')
+      }
+      const added = await addInvitedUser(
+        db,
+        {
+          _id: username,
+          admin: false,
+          wishlist: [],
+          signupToken: nanoid(SECRET_TOKEN_LENGTH),
+          expiry: Date.now() + SECRET_TOKEN_LIFETIME,
+        },
+        email,
+      )
+      if (!added)
+        return await showError('ADMIN_SETTINGS_USERS_ADD_ERROR_EMAIL_EXISTS')
+      await ensurePfp(username)
+      res.redirect(`/admin-settings/edit/${encodeURIComponent(username)}`)
+    } catch (err) {
+      if (err.status === 409)
+        return showError(
+          'ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EXISTS',
+        ).catch(next)
+      return next(err)
+    }
   })
 
   router.get('/edit/:userToEdit', verifyAuth(), async (req, res) => {

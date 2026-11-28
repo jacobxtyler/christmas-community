@@ -46,6 +46,10 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/password', verifyAuth(), (req, res) => {
+    if (!req.user.password) {
+      req.flash('error', _CC.lang('PROFILE_OIDC_PASSWORD_NEEDED'))
+      return res.redirect('/profile')
+    }
     if (!req.body.oldPassword) {
       req.flash('error', _CC.lang('PROFILE_PASSWORD_REQUIRED_OLD'))
       return res.redirect('/profile/password')

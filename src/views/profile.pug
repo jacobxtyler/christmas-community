@@ -21,7 +21,7 @@ block content
             .columns
               .column.is-narrow(style='width: 10em;')
                 .image.is-square(style='display: inline-block; width: 100%;')
-                  img.is-rounded(src=_CC.getUrlForPfp(req.user.pfp), style='object-fit: cover;')
+                  img.is-rounded(src=_CC.getUrlForPfp(req.user.pfp), referrerpolicy='no-referrer', style='object-fit: cover;')
               .column.is-narrow
               .column
                 span.is-size-3= req.user._id
@@ -61,17 +61,21 @@ block content
         +sharedInfoProp('phoneModel', 'PROFILE_PHONE_MODEL')
 
   h2= lang('PROFILE_SECURITY')
-  a.button.is-primary(href=`${_CC.config.base}profile/password`)
-    span.icon
-      i.fas.fa-shield-alt
-    span= lang('PROFILE_SECURITY_CHANGE_PASSWORD')
-  | &nbsp;
+  if req.user.password
+    a.button.is-primary(href=`${_CC.config.base}profile/password`)
+      span.icon
+        i.fas.fa-shield-alt
+      span= lang('PROFILE_SECURITY_CHANGE_PASSWORD')
+    | &nbsp;
   if _CC.config.oidcEnabled
     if req.user.oauthConnections && req.user.oauthConnections.oidc
-      a.button.is-danger(href=`${_CC.config.base}auth/oidc/unlink`)
-        span.icon
-          i.fas.fa-link
-        span= lang('PROFILE_SECURITY_UNLINK_OIDC')
+      if req.user.password
+        a.button.is-danger(href=`${_CC.config.base}auth/oidc/unlink`)
+          span.icon
+            i.fas.fa-link
+          span= lang('PROFILE_SECURITY_UNLINK_OIDC')
+      else
+        p= lang('PROFILE_OIDC_PASSWORD_NEEDED')
     else
       a.button.is-primary(href=`${_CC.config.base}auth/oidc/link`)
         span.icon

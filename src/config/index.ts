@@ -1,3 +1,6 @@
+export const DEFAULT_SESSION_MAX_AGE = 7 * 24 * 60 * 60 * 1000
+const sessionMaxAge = Number(process.env.SESSION_MAX_AGE)
+
 const config = {
   dbPrefix: process.env.DB_PREFIX || 'dbs/',
   defaultFailureRedirect: process.env.DEFAULT_FAILURE_REDIRECT || '/login',
@@ -6,7 +9,12 @@ const config = {
   dbLogFile: process.env.DB_LOG_FILE || '/dev/null',
   proxyServer: process.env.PROXY_SERVER || undefined,
   secret: process.env.SECRET || (await import('./secret/index.js')).default,
-  sessionMaxAge: Number(process.env.SESSION_MAX_AGE) || 1000 * 60 * 60 * 24 * 7,
+  sessionMaxAge:
+    Number.isSafeInteger(sessionMaxAge) &&
+    sessionMaxAge > 0 &&
+    Number.isFinite(new Date(Date.now() + sessionMaxAge).getTime())
+      ? sessionMaxAge
+      : DEFAULT_SESSION_MAX_AGE,
   siteTitle: process.env.SITE_TITLE || 'Christmas Community',
   shortTitle: process.env.SHORT_TITLE || 'Christmas',
   wishlist: (await import('./wishlist/index.js')).default,
@@ -40,7 +48,7 @@ const config = {
   pfpUploadMaxSize: process.env.UPLOAD_PFP_MAX_SIZE || 5,
   rootUrl: appendSlash(process.env.ROOT_URL ?? process.env.ROOT_PATH ?? '/'),
   base: '', // automatically set below
-  oidcAutoCreateUser: process.env.OIDC_AUTO_CREATE_USER || false,
+  oidcAutoCreateUser: process.env.OIDC_AUTO_CREATE_USER === 'true',
 }
 
 if (config.guestPassword) config.wishlist.public = false

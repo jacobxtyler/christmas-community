@@ -1,7 +1,6 @@
 import './env.js'
 import './CC.js'
 
-import PouchSession from 'session-pouchdb-store'
 import { Strategy as LocalStrategy } from 'passport-local'
 import OpenIDConnectStrategy from 'passport-openidconnect'
 import session from 'express-session'
@@ -16,11 +15,16 @@ import CookieParser from 'cookie-parser'
 import ExpressPouchDB from 'express-pouchdb'
 import { customAlphabet } from 'nanoid'
 
-import config from './config/index.js'
+import config, { DEFAULT_SESSION_MAX_AGE } from './config/index.js'
 import PouchDB from './PouchDB.js'
+import SessionStore from './sessionStore.js'
 import logger from './logger.js'
 import { doDbMigrations } from './dbMigration.js'
-import ensurePfp from './utils/ensurePfp.js'
+import {
+  linkOidcAccount,
+  oidcIdentity,
+  signInWithOidc,
+} from './routes/oidc/accounts.js'
 
 // from https://github.com/ai/nanoid/blob/main/url-alphabet/index.js
 const nanoidWithoutUnderscores = customAlphabet(
@@ -58,6 +62,10 @@ passport.use(
     username = username.trim()
     db.get(username)
       .then((doc: any) => {
+        if (!doc.password)
+          return done(null, false, {
+            message: _CC.lang('LOGIN_INCORRECT_PASSWORD'),
+          })
         bcrypt.compare(password, doc.password, (err, correct) => {
           if (err) return done(err)
           if (!correct)
@@ -89,54 +97,32 @@ if (config.oidcEnabled) {
         clientID: config.oidcClientId,
         clientSecret: config.oidcClientSecret,
         callbackURL: config.rootUrl + 'auth/oidc/redirect',
+        skipUserProfile: !config.oidcUserInfoURL,
       },
-      async (_issuer, profile, done) => {
-        const oidcId = profile.id.trim() // Get OIDC id
+      async (
+        issuer,
+        userInfoProfile,
+        idProfile,
+        _context,
+        idToken,
+        _accessToken,
+        _refreshToken,
+        _params,
+        done,
+      ) => {
         try {
-          // Try to get the user from the database
-          const docs = await db.find({
-            selector: { 'oauthConnections.oidc': { $eq: oidcId } },
+          const identity = oidcIdentity(
+            issuer,
+            userInfoProfile,
+            idProfile,
+            idToken,
+          )
+          const user = await signInWithOidc(db, config, identity)
+          if (user) return done(null, user)
+          return done(null, false, {
+            message: _CC.lang('LOGIN_SSO_UNKNOWN_USER'),
           })
-          if (docs.docs.length === 1) {
-            return done(null, docs.docs[0])
-          } else if (config.oidcAutoCreateUser) {
-            // Auto-create user if enabled
-            const username =
-              profile.username ||
-              profile.displayName ||
-              profile.emails?.[0]?.value ||
-              oidcId
-            const newUser = {
-              _id: username,
-              username,
-              displayName: profile.displayName || username,
-              emails: profile.emails || [],
-              oauthConnections: { oidc: oidcId },
-              createdAt: new Date().toISOString(),
-              wishlist: [],
-              // Add any other required fields here
-            }
-            try {
-              await db.put(newUser)
-              await ensurePfp(db, config, username)
-              const createdUser = await db.get(username)
-              return done(null, createdUser)
-            } catch (err) {
-              return done(err)
-            }
-          } else {
-            // Handle other errors, including missing user
-            return done(null, false, {
-              message: _CC.lang('LOGIN_SSO_UNKNOWN_USER'),
-            })
-          }
         } catch (err) {
-          // Handle other errors, including missing user
-          if (err.message === 'missing') {
-            return done(null, false, {
-              message: _CC.lang('LOGIN_SSO_UNKNOWN_USER'),
-            })
-          }
           return done(err)
         }
       },
@@ -155,35 +141,34 @@ if (config.oidcEnabled) {
         clientSecret: config.oidcClientSecret,
         callbackURL: config.rootUrl + 'auth/oidc/link/redirect',
         passReqToCallback: true,
+        sessionKey: 'oidc:link',
       },
-      async (req, _issuer, profile, done) => {
-        const oidcId = profile.id.trim() // Get OIDC id
-
-        const docs = await db.find({
-          selector: { 'oauthConnections.oidc': { $eq: oidcId } },
-        })
-        if (docs.docs.length === 1) {
-          req.flash('error', _CC.lang('LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS'))
-          return done(null)
-        } else {
-          try {
-            const doc = await db.get(req.session.passport.user)
-            doc.oauthConnections ??= {}
-            doc.oauthConnections.oidc = oidcId
-            await db.put(doc)
-            req.flash('success', _CC.lang('LOGIN_SSO_LINK_SUCCESS'))
-            return done(null, doc)
-          } catch (err) {
-            req.flash('error', _CC.lang('LOGIN_SSO_LINK_FAILURE'))
-            return done(err)
-          }
+      async (req, issuer, profile, done) => {
+        try {
+          const user = await linkOidcAccount(
+            db,
+            req.user?._id,
+            issuer,
+            profile.id,
+          )
+          if (!user)
+            return done(null, false, {
+              message: _CC.lang('LOGIN_SSO_LINK_FAILURE'),
+            })
+          req.flash('success', _CC.lang('LOGIN_SSO_LINK_SUCCESS'))
+          return done(null, user)
+        } catch (err) {
+          return done(err)
         }
       },
     ),
   )
 }
 
-passport.serializeUser((user, callback) => callback(null, user._id))
+passport.serializeUser((req, user, callback) => {
+  req.session.authExpiresAt = Date.now() + config.sessionMaxAge
+  callback(null, user._id)
+})
 
 passport.deserializeUser((user, callback) => {
   db.get(user)
@@ -209,14 +194,28 @@ app.use(
     secret: config.secret,
     resave: false,
     saveUninitialized: true,
-    store: new PouchSession(new PouchDB('sessions')),
+    store: new SessionStore(new PouchDB('sessions')),
     cookie: {
-      maxAge: config.sessionMaxAge,
+      maxAge: DEFAULT_SESSION_MAX_AGE,
     },
     name: 'christmas_community.connect.sid',
     genid: () => nanoidWithoutUnderscores(),
   }),
 )
+app.use((req, _res, next) => {
+  if (req.session) {
+    const resetMaxAge = req.session.resetMaxAge
+    // Express touches the session before writing it or sending its cookie.
+    Object.defineProperty(req.session, 'resetMaxAge', {
+      value() {
+        if (this.passport?.user == null) return resetMaxAge.call(this)
+        this.cookie.expires = new Date(this.authExpiresAt)
+        return this
+      },
+    })
+  }
+  next()
+})
 app.use((req, res, next) => {
   const basepath = req.path.substring(0, req.path.lastIndexOf('/'))
 
