@@ -28,10 +28,10 @@ is CI plus branch protection on `master`.
 
 1. Enable the local hook in each clone:
    `git config core.hooksPath .githooks`
-2. Trivy is optional locally. `npm run verify` uses an installed `trivy` if
-   there is one, otherwise it runs the `aquasec/trivy` Docker image against an
-   exported image tarball (no Docker socket mount). The first run downloads the
-   vulnerability database into the `trivy-cache` Docker volume.
+2. Docker is needed for the image scan. `scripts/scan-image.sh` runs Trivy from
+   a digest-pinned `aquasec/trivy` image against an exported image tarball (no
+   Docker socket mount). The first run downloads the vulnerability database into
+   the `trivy-cache` Docker volume.
 3. In GitHub settings:
    - Branch protection on `master`: require PRs and require the status checks
      `Test`, `Dependency review`, `Build and scan image`, `Run linters`, and
@@ -49,7 +49,7 @@ is CI plus branch protection on `master`.
    (`feat:`, `fix:`, `chore:` ...). `version.yml` derives the version bump from
    them.
 3. `git push` runs the quick checks. Skip once with `SKIP_VERIFY=1 git push`.
-4. Before opening the PR, run `npm run verify` (needs Docker; runs Trivy via Docker if not installed).
+4. Before opening the PR, run `npm run verify` (needs Docker).
 5. Open a PR to `master`. Wait for all required checks to pass, then merge.
 6. After merge, `version.yml` tags a release and `publish.yml` publishes the
    image only if `ci.yml` passes again on the tag.
@@ -59,7 +59,8 @@ is CI plus branch protection on `master`.
 - **ESLint and Prettier**: style and obvious code errors.
 - **`npm test`**: builds with `tsc`, then runs `node --test` over `test/`.
 - **`npm audit --omit=dev --audit-level=high`**: known vulnerabilities in
-  production dependencies.
+  production dependencies. Locally this runs via `scripts/audit.sh`, which
+  resolves dependencies fresh, like CI.
 - **Dependency review**: blocks a PR that adds a dependency with a high-severity
   advisory.
 - **Trivy image scan**: fixable HIGH or CRITICAL vulnerabilities in the final
@@ -94,3 +95,23 @@ is CI plus branch protection on `master`.
   app runs `npm` at runtime and the bundled copy has lagged behind security
   fixes. Dependabot's Docker updates only change the base image tag, so bump the
   pinned npm version in the Dockerfile too when the image scan flags npm.
+
+## Gotchas
+
+- **No lockfile means CI resolves fresh versions.** `package-lock.json` is
+  gitignored, so a local `node_modules` or lockfile can hide a vulnerability
+  that CI (and published images) will see. `scripts/audit.sh` resolves from the
+  registry in a temp directory, and `.dockerignore` excludes the lockfile so
+  local images match CI.
+- **`overrides` in `package.json`** force `cross-spawn` to a patched version.
+  `get-product-name` (latest) pulls in `child-process-promise`, which depends on
+  a vulnerable `cross-spawn`. The app also runs `npm update get-product-name` at
+  runtime, which honors overrides. Remove the override once upstream fixes it.
+- **Trivy supply-chain compromise (March 2026, GHSA-69fq-xp46-6x23).** Trivy
+  release 0.69.4, Docker Hub images 0.69.5 and 0.69.6, and every
+  `aquasecurity/trivy-action` tag before 0.35.0 were malicious. This repo does
+  not use the Trivy GitHub Action. It pins the Trivy image by digest in
+  `scripts/scan-image.sh`. Update that digest deliberately.
+- **Third-party Actions in `ci.yml`** use version tags and are updated by
+  Dependabot. Pin to full commit SHAs if you want protection against tag
+  hijacking.

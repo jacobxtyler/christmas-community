@@ -15,6 +15,9 @@ or release behavior. It describes the full flow and which checks run where.
   checks) unless the user explicitly asks.
 - Do not push tags, publish images, or run `npm run release` without explicit
   user approval. Publishing is outward-facing and hard to undo.
+- Do not add third-party actions or tools for security scanning without
+  checking for advisories first. Trivy is run from a digest-pinned image, not
+  `aquasecurity/trivy-action`.
 - Never commit secrets or `.env` files. Docker Hub credentials live in GitHub
   secrets only.
 - This is a fork of `Wingysam/Christmas-Community` (remote `upstream`). Put new
@@ -24,4 +27,4 @@ or release behavior. It describes the full flow and which checks run where.
 
 - `npm test`: build and run tests
 - `npx eslint` and `npx prettier . --check`: lint and format
-- `npm run verify`: full local checks including Docker build and Trivy scan (Trivy runs via Docker if not installed)
+- `npm run verify`: full local checks including Docker build and Trivy scan (Docker required)

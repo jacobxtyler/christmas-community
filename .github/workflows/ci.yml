@@ -48,9 +48,4 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: christmas-community:ci
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
+        run: ./scripts/scan-image.sh christmas-community:ci
