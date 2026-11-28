@@ -1,6 +1,10 @@
-FROM node:24.22.1-alpine
+FROM node:24.22.3-alpine
 
 RUN apk --no-cache add curl
+
+# The npm bundled in the node base image can lag behind security fixes
+# (undici, brace-expansion). The app runs npm at runtime, so keep it current.
+RUN npm install -g npm@11.21.3 && npm cache clean --force
 
 ENV PORT=80
 ENV DB_EXPOSE_PORT=8080
