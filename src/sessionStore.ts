@@ -40,13 +40,21 @@ export default class SessionStore extends PouchSession {
   // login and logout.
   destroy(sid, callback: (err?: Error | null) => void = () => {}) {
     delete this.sessions[sid]
-    this.pouch
-      .get(sid)
-      .then((doc) => this.pouch.remove(doc))
-      .then(
-        () => callback(),
-        (err) => callback(err.status === 404 ? null : err),
-      )
+    this.removeStored(sid).then(
+      () => callback(),
+      (err) => callback(err.status === 404 ? null : err),
+    )
+  }
+
+  // The parent commits sessions on a timer. A commit that lands between our
+  // get() and remove() gives a 409, so fetch the new revision and try again.
+  private async removeStored(sid, retries = 3) {
+    try {
+      await this.pouch.remove(await this.pouch.get(sid))
+    } catch (err) {
+      if (err.status !== 409 || retries <= 0) throw err
+      await this.removeStored(sid, retries - 1)
+    }
   }
 
   touch(sid, session, callback) {
