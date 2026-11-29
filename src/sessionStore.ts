@@ -6,6 +6,7 @@ export default class SessionStore extends PouchSession {
   declare pouch: any
   // Installed by express-session when its middleware is created.
   declare generate: (req: any) => void
+  declare createSession: (req: any, sess: any) => any
 
   constructor(db) {
     super(db)

@@ -222,18 +222,22 @@ function fixAuthenticatedExpiry(session) {
     },
   })
 }
-// express-session installs generate() on the store when its middleware is
-// created. Passport 0.6+ regenerates the session on login and logout, so every
-// session it creates needs the patch, not only the first one of a request.
+// Every session is built by generate() (new or regenerated) or by
+// createSession() (loaded from the store). Passport 0.6+ regenerates the
+// session on login and logout, so patching only the first one of a request is
+// not enough. express-session installs generate() when its middleware is
+// created, so wrap it afterwards.
 const generateSession = sessionStore.generate
 sessionStore.generate = (req) => {
   generateSession(req)
   fixAuthenticatedExpiry(req.session)
 }
-app.use((req, _res, next) => {
-  if (req.session) fixAuthenticatedExpiry(req.session)
-  next()
-})
+const createSession = sessionStore.createSession
+sessionStore.createSession = (req, sess) => {
+  const created = createSession.call(sessionStore, req, sess)
+  fixAuthenticatedExpiry(created)
+  return created
+}
 app.use((req, res, next) => {
   const basepath = req.path.substring(0, req.path.lastIndexOf('/'))
 
