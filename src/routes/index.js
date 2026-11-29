@@ -72,13 +72,14 @@ export default ({ db, config }) => {
     '/admin-settings',
     AdminSettings({
       db,
+      config,
       ensurePfp: (username) => ensurePfp(db, config, username),
     }),
   )
 
   router.use('/manifest.json', ManifestJson({ config }))
 
-  router.use('/auth/oidc', OIDC({ db }))
+  router.use('/auth/oidc', OIDC({ db, config }))
 
   return router
 }

@@ -116,13 +116,34 @@ function googlePictureUrl(value) {
 }
 
 function useOidcPicture(user, config, picture) {
-  if (!config.pfp || !picture || (user.pfp && !user.pfp.default)) return false
+  if (
+    !config.pfp ||
+    !picture ||
+    (user.pfp && (!user.pfp.default || user.pfp.removed))
+  )
+    return false
   user.pfp = { url: picture }
   return true
 }
 
+function isGoogleIssuer(issuer) {
+  return (
+    issuer === 'https://accounts.google.com' || issuer === 'accounts.google.com'
+  )
+}
+
+export function isGoogleLinked(user, config) {
+  const connection = user.oauthConnections
+  return Boolean(
+    config.oidcEnabled &&
+    connection?.oidc &&
+    isGoogleIssuer(config.oidcIssuer) &&
+    (!connection.oidcIssuer || connection.oidcIssuer === config.oidcIssuer),
+  )
+}
+
 // Passport validates the ID token from the code exchange before calling us.
-// Its parsed profiles omit email_verified. The nine-argument verify callback
+// Its parsed profiles omit email_verified. The full verify callback
 // supplies the token and the original UserInfo JSON separately.
 export function oidcIdentity(issuer, userInfoProfile, idProfile, idToken) {
   const claims = JSON.parse(
@@ -143,10 +164,9 @@ export function oidcIdentity(issuer, userInfoProfile, idProfile, idToken) {
     !Object.hasOwn(emailClaims, 'email_verified') &&
     email === normalizeEmail(claims.email) &&
     claims.email_verified === true
-  const picture =
-    issuer === 'https://accounts.google.com' || issuer === 'accounts.google.com'
-      ? googlePictureUrl(info?.picture) || googlePictureUrl(claims.picture)
-      : null
+  const picture = isGoogleIssuer(issuer)
+    ? googlePictureUrl(info?.picture) || googlePictureUrl(claims.picture)
+    : null
   return {
     issuer,
     subject: claims.sub,
