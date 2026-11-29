@@ -8,9 +8,11 @@ export default function () {
   router.use(rateLimit)
 
   router.get('/', verifyAuth(), (_req, res) => res.render('logout'))
-  router.post('/', (req, res) => {
-    req.logout()
-    res.redirect('/')
+  router.post('/', (req, res, next) => {
+    req.logout((err) => {
+      if (err) return next(err)
+      res.redirect('/')
+    })
   })
 
   return router
