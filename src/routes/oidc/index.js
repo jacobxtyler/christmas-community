@@ -1,10 +1,13 @@
 import passport from 'passport'
 import express from 'express'
+import rateLimit from '../../middlewares/rateLimit.js'
 import { finishGooglePhotoImport } from './googlePhoto.js'
 import { isGooglePhotoCallback } from './state.js'
 
 export default function ({ db, config }) {
   const router = express.Router()
+
+  router.use(rateLimit)
 
   router.get(
     '/',
