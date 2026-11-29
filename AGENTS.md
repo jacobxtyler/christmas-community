@@ -15,6 +15,9 @@ or release behavior. It describes the full flow and which checks run where.
   checks) unless the user explicitly asks.
 - Do not push tags, publish images, or run `npm run release` without explicit
   user approval. Publishing is outward-facing and hard to undo.
+- Images publish to GHCR from `publish-ghcr.yml` when a `v*` tag is pushed.
+  Push a single named tag (`git push origin vX.Y.Z`), never `git push --tags`:
+  the clone has upstream's tags and each would trigger a publish.
 - Do not add third-party actions or tools for security scanning without
   checking for advisories first. Trivy is run from a digest-pinned image, not
   `aquasecurity/trivy-action`.
