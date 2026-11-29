@@ -1,6 +1,12 @@
 import PouchSession from 'session-pouchdb-store'
 
 export default class SessionStore extends PouchSession {
+  // Internals of session-pouchdb-store, which ships no types for them.
+  declare sessions: Record<string, unknown>
+  declare pouch: any
+  // Installed by express-session when its middleware is created.
+  declare generate: (req: any) => void
+
   constructor(db) {
     super(db)
   }
@@ -26,6 +32,20 @@ export default class SessionStore extends PouchSession {
   set(sid, session, callback) {
     // The PouchDB store replaces the cookie with its serialized form.
     super.set(sid, { ...session }, callback)
+  }
+
+  // The parent's destroy() awaits get(), which only reports through its
+  // callback, so it always fails. Passport 0.6+ destroys the old session on
+  // login and logout.
+  destroy(sid, callback: (err?: Error | null) => void = () => {}) {
+    delete this.sessions[sid]
+    this.pouch
+      .get(sid)
+      .then((doc) => this.pouch.remove(doc))
+      .then(
+        () => callback(),
+        (err) => callback(err.status === 404 ? null : err),
+      )
   }
 
   touch(sid, session, callback) {

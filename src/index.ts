@@ -194,12 +194,13 @@ app.use((_req, res, next) => {
 
 app.use(BodyParser.urlencoded({ extended: true }))
 app.use(CookieParser())
+const sessionStore = new SessionStore(new PouchDB('sessions'))
 app.use(
   session({
     secret: config.secret,
     resave: false,
     saveUninitialized: true,
-    store: new SessionStore(new PouchDB('sessions')),
+    store: sessionStore,
     cookie: {
       maxAge: DEFAULT_SESSION_MAX_AGE,
     },
@@ -207,18 +208,30 @@ app.use(
     genid: () => nanoidWithoutUnderscores(),
   }),
 )
+const patchedSessions = new WeakSet()
+function fixAuthenticatedExpiry(session) {
+  if (patchedSessions.has(session)) return
+  patchedSessions.add(session)
+  const resetMaxAge = session.resetMaxAge
+  // Express touches the session before writing it or sending its cookie.
+  Object.defineProperty(session, 'resetMaxAge', {
+    value() {
+      if (this.passport?.user == null) return resetMaxAge.call(this)
+      this.cookie.expires = new Date(this.authExpiresAt)
+      return this
+    },
+  })
+}
+// express-session installs generate() on the store when its middleware is
+// created. Passport 0.6+ regenerates the session on login and logout, so every
+// session it creates needs the patch, not only the first one of a request.
+const generateSession = sessionStore.generate
+sessionStore.generate = (req) => {
+  generateSession(req)
+  fixAuthenticatedExpiry(req.session)
+}
 app.use((req, _res, next) => {
-  if (req.session) {
-    const resetMaxAge = req.session.resetMaxAge
-    // Express touches the session before writing it or sending its cookie.
-    Object.defineProperty(req.session, 'resetMaxAge', {
-      value() {
-        if (this.passport?.user == null) return resetMaxAge.call(this)
-        this.cookie.expires = new Date(this.authExpiresAt)
-        return this
-      },
-    })
-  }
+  if (req.session) fixAuthenticatedExpiry(req.session)
   next()
 })
 app.use((req, res, next) => {
