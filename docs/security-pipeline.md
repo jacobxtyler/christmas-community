@@ -49,7 +49,7 @@ is CI plus branch protection on `master`.
 
 1. Branch from `master`.
 2. Commit using [Conventional Commits](https://www.conventionalcommits.org/)
-   (`feat:`, `fix:`, `chore:` ...). They decide the next version number.
+   (`feat:`, `fix:`, `chore:` ...).
 3. `git push` runs the quick checks. Skip once with `SKIP_VERIFY=1 git push`.
 4. Before opening the PR, run `npm run verify` (needs Docker).
 5. Open a PR to `master`. Wait for all required checks to pass, then merge.
@@ -83,28 +83,41 @@ Images publish to `ghcr.io/jacobxtyler/christmas-community` for `linux/amd64`
 and `linux/arm64`, with provenance and SBOM attestations. The image's OCI labels
 link the package to this repository.
 
+### Versioning
+
+Fork releases are `v<upstream version>-N`, like Debian package revisions:
+
+- `<upstream version>` is the upstream release this fork is based on
+  (`package.json` keeps upstream's version).
+- `N` is the fork revision. Bump it for each fork release (`v1.42.1-1`,
+  `v1.42.1-2`, ...). After merging a new upstream release, reset it to 1
+  (`v1.43.0-1`).
+- These never collide with upstream's tags, are valid SemVer, and sort
+  correctly among themselves.
+
 To release:
 
 ```sh
 git switch master && git pull --ff-only
-git tag v1.43.0          # next version, from the Conventional Commits since the last tag
-git push origin v1.43.0  # push ONLY this tag
+git tag v1.42.1-2          # next fork revision
+git push origin v1.42.1-2  # push ONLY this tag
 ```
 
-| Trigger                      | Image tags                              |
-| ---------------------------- | --------------------------------------- |
-| `v1.43.0` tag pushed         | `1.43.0`, `1.43`, `latest`, `sha-<sha>` |
-| `v1.43.0-rc.1` tag pushed    | `1.43.0-rc.1`, `sha-<sha>`              |
-| Manual run on `master`       | `edge`, `sha-<sha>`                     |
-| Manual run on another branch | Refused (nothing runs)                  |
+| Trigger                      | Image tags                                      |
+| ---------------------------- | ----------------------------------------------- |
+| `v1.42.1-2` tag pushed       | `1.42.1-2`, `latest`, `sha-<sha>`               |
+| `v1.43.0` tag pushed         | `1.43.0`, `1.43`, `latest`, `sha-<sha>` (avoid) |
+| Manual run on `master`       | `edge`, `sha-<sha>`                             |
+| Manual run on another branch | Refused (nothing runs)                          |
 
 - The `verify` job calls `ci.yml`, and `publish` has `needs: verify`, so a
   failing test, audit, or image scan blocks the push.
 - **Never `git push --tags`.** The local clone has upstream's tags, and each one
   would trigger a publish of old code.
-- Upstream uses the same version numbers. If you keep merging from `upstream`,
-  your `v1.43.0` and theirs will differ. A suffix such as `v1.43.0-fork.1` keeps
-  them distinct (it publishes as a prerelease, without `latest`).
+- Every `v*` tag also moves `latest`, so tag only releases you want people to
+  run. Use a manual run on `master` (`edge`) to try a build first.
+- Don't use plain upstream numbers (`v1.43.0`): they collide with upstream's
+  tags once you fetch them.
 - New GHCR packages are private. To let anyone pull without logging in, set the
   package to public under the package's settings on GitHub.
 - Actions in `publish-ghcr.yml` are pinned to commit SHAs because the job can
