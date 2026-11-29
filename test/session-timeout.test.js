@@ -118,6 +118,8 @@ test('sign-in starts a fixed deadline for the browser and the session store', as
   const afterLogin = Date.now()
   assert.equal(login.headers.get('location'), '/')
   const authenticated = sessionCookie(login)
+  // Signing in must not keep the pre-login session ID (session fixation).
+  assert.notEqual(authenticated.pair, anonymous.pair)
   assert.ok(authenticated.expires >= beforeLogin + maxAge - 999)
   assert.ok(authenticated.expires <= afterLogin + maxAge)
 
@@ -133,4 +135,15 @@ test('sign-in starts a fixed deadline for the browser and the session store', as
   const replay = await request('/logout', authenticated.pair)
   assert.equal(replay.headers.get('location'), '/login')
   assert.notEqual(sessionCookie(replay).pair, authenticated.pair)
+
+  // Signing out destroys the session, so its cookie no longer authenticates.
+  const relogin = sessionCookie(
+    await request('/login', sessionCookie(replay).pair, credentials),
+  )
+  assert.equal((await request('/logout', relogin.pair)).status, 200)
+  const logout = await request('/logout', relogin.pair, {})
+  assert.equal(logout.headers.get('location'), '/')
+  assert.notEqual(sessionCookie(logout).pair, relogin.pair)
+  const afterLogout = await request('/logout', relogin.pair)
+  assert.equal(afterLogout.headers.get('location'), '/login')
 })
