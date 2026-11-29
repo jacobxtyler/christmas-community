@@ -80,8 +80,9 @@ is CI plus branch protection on `master`.
 ## Publishing
 
 Images publish to `ghcr.io/jacobxtyler/christmas-community` for `linux/amd64`
-and `linux/arm64`, with provenance and SBOM attestations. The image's OCI labels
-link the package to this repository.
+only, with provenance and SBOM attestations. arm64 was dropped because building
+it under QEMU emulation dominated publish time; images up to `1.42.1-3` still
+include it. The image's OCI labels link the package to this repository.
 
 ### Versioning
 
