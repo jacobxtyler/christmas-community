@@ -12,6 +12,29 @@ Web app for your family's Christmas shopping
 
 To create a simple place for your entire family to use to find gifts that people want, and to avoid double-gifting.
 
+## About this fork
+
+This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Christmas-Community), based on upstream `v1.42.1`. It adds the features and hardening below. Upstream's no-AI policy (see [AI](#ai)) does not apply to this fork: parts of it were written with LLM assistance.
+
+### Features
+
+- **Invited single sign-on (OIDC).** Admins can set a sign-in email on a new or existing user. On first sign-in the OIDC provider must return that email as verified, and the account then links to the provider identity. The `OIDC_USERINFO_URL` option supports providers that omit email claims from the ID token. See [Adding users with single sign-on](#adding-users-with-single-sign-on).
+- **Fixed session expiry.** `SESSION_MAX_AGE` is now a fixed deadline from sign-in, not an idle timeout that renews on use. Sessions created before this change need a fresh sign-in.
+- **Profile picture management.** Users can upload or remove their own picture, and admins can do so for any user. Google sign-in can import the Google photo. See [Profile Pictures](#profile-pictures).
+- **Navbar user menu** opens on click and tap, so it works on touch devices.
+
+### Security hardening
+
+- Rate limiting on the wishlist, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
+- Dependency fixes: `express` 4.22.3, `marked` 18, and the `child-process-promise` package replaced with Node's built-in `child_process`. The Docker base image and bundled npm are updated.
+- A CI pipeline with dependency audit, tests, Docker build, and Trivy image scanning, plus Dependabot. See [docs/security-pipeline.md](docs/security-pipeline.md).
+
+### Build and release
+
+- Images publish to **GHCR** (`ghcr.io/jacobxtyler/christmas-community`) from a `v*` tag, not to Docker Hub.
+- Fork versions are `v<upstream version>-N`, for example `v1.42.1-1`. N resets to 1 after merging a new upstream release.
+- `npm run verify` runs the full local checks, and a `pre-push` hook runs quick ones. `AGENTS.md` holds the contributor and agent rules.
+
 ## [Discord Server](https://discord.gg/Dxjh68gFzV)
 
 To discuss the use and development of Christmas Community, you can join the Discord server at [discord.gg/Dxjh68gFzV](https://discord.gg/Dxjh68gFzV). This is also a good place to get announcements of new updates.
