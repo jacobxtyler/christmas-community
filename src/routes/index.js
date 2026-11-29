@@ -1,3 +1,4 @@
+import rateLimit from '../middlewares/rateLimit.js'
 import publicRoute from '../middlewares/publicRoute.js'
 import express from 'express'
 import path from 'path'
@@ -30,6 +31,7 @@ export default ({ db, config }) => {
 
   router.get(
     '/',
+    rateLimit,
     async (_req, res, next) => {
       const dbInfo = await db.info()
       if (dbInfo.doc_count === 0) {

@@ -1,8 +1,11 @@
 import passport from 'passport'
+import rateLimit from '../../middlewares/rateLimit.js'
 import express from 'express'
 
 export default function ({ config }) {
   const router = express.Router()
+
+  router.use(rateLimit)
 
   router.get('/', (req, res) => {
     if (req.isAuthenticated()) {
