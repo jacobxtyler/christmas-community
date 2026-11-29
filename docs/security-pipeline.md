@@ -8,7 +8,7 @@ checks run where. Written for both people and coding agents.
 ```
 feature branch ──► local checks ──► PR to master ──► required CI checks ──► merge
                                                                               │
-                                  Docker Hub ◄── gated publish ◄── tag ◄── version bump
+                                        GHCR ◄── gated publish ◄── v* tag (manual)
 ```
 
 | Stage                | Where                   | What runs                                                            |
@@ -18,8 +18,7 @@ feature branch ──► local checks ──► PR to master ──► required 
 | Every PR to `master` | GitHub Actions          | `ci.yml` (test, dependency review, image build and scan), `lint.yml` |
 | Every PR and weekly  | GitHub                  | CodeQL (default setup, configured in repo settings)                  |
 | Weekly               | Dependabot              | Update PRs for npm, Docker base image, GitHub Actions                |
-| Merge to `master`    | GitHub Actions          | `version.yml` bumps the version and pushes a tag                     |
-| Tag pushed           | GitHub Actions          | `publish.yml` runs `ci.yml` first, then builds and pushes the image  |
+| `v*` tag pushed      | GitHub Actions          | `publish-ghcr.yml` runs `ci.yml` first, then builds and pushes       |
 
 Local checks are fast feedback only. They are not enforced. The enforced gate
 is CI plus branch protection on `master`.
@@ -36,9 +35,13 @@ is CI plus branch protection on `master`.
    - Branch protection on `master`: require PRs and require the status checks
      `Test`, `Dependency review`, `Build and scan image`, `Run linters`, and
      CodeQL. Disallow direct and force pushes.
-   - Secrets and variables: `DOCKERHUB_USERNAME` (variable), `DOCKERHUB_TOKEN`
-     (secret), `GH_TOKEN_ACTION` (secret, a PAT so the version tag triggers
-     `publish.yml`).
+   - No secrets are needed to publish to GHCR; `publish-ghcr.yml` uses the
+     built-in `GITHUB_TOKEN`.
+   - Upstream's `publish.yml` (Docker Hub) and `version.yml` (automatic version
+     bump) are disabled on this fork. Re-enabling them needs
+     `DOCKERHUB_USERNAME` (variable), `DOCKERHUB_TOKEN` (secret), and
+     `GH_TOKEN_ACTION` (secret, a PAT); `version.yml` also needs a bypass on the
+     `master` ruleset because it pushes a commit directly.
    - Dependabot alerts, Dependabot security updates, dependency graph, and
      CodeQL enabled.
 
@@ -46,13 +49,13 @@ is CI plus branch protection on `master`.
 
 1. Branch from `master`.
 2. Commit using [Conventional Commits](https://www.conventionalcommits.org/)
-   (`feat:`, `fix:`, `chore:` ...). `version.yml` derives the version bump from
-   them.
+   (`feat:`, `fix:`, `chore:` ...). They decide the next version number.
 3. `git push` runs the quick checks. Skip once with `SKIP_VERIFY=1 git push`.
 4. Before opening the PR, run `npm run verify` (needs Docker).
 5. Open a PR to `master`. Wait for all required checks to pass, then merge.
-6. After merge, `version.yml` tags a release and `publish.yml` publishes the
-   image only if `ci.yml` passes again on the tag.
+6. To release, tag `master` and push only that tag (see Publishing).
+   `publish-ghcr.yml` publishes the image only if `ci.yml` passes again on the
+   tag.
 
 ## What each check catches
 
@@ -76,13 +79,38 @@ is CI plus branch protection on `master`.
 
 ## Publishing
 
-- Images publish to `${DOCKERHUB_USERNAME}/christmas-community` for
-  `linux/amd64` and `linux/arm64`, tagged `X.Y.Z` and `X.Y`, with provenance and
-  SBOM attestations.
-- `publish.yml` only runs on tags. Its `verify` job calls `ci.yml`, and
-  `publish-app` has `needs: verify`, so a failing test or scan blocks the push.
-- `npm run release` can publish from a local machine. It bypasses the CI gate
-  and the attestations, so use it only deliberately.
+Images publish to `ghcr.io/jacobxtyler/christmas-community` for `linux/amd64`
+and `linux/arm64`, with provenance and SBOM attestations. The image's OCI labels
+link the package to this repository.
+
+To release:
+
+```sh
+git switch master && git pull --ff-only
+git tag v1.43.0          # next version, from the Conventional Commits since the last tag
+git push origin v1.43.0  # push ONLY this tag
+```
+
+| Trigger                      | Image tags                              |
+| ---------------------------- | --------------------------------------- |
+| `v1.43.0` tag pushed         | `1.43.0`, `1.43`, `latest`, `sha-<sha>` |
+| `v1.43.0-rc.1` tag pushed    | `1.43.0-rc.1`, `sha-<sha>`              |
+| Manual run on `master`       | `edge`, `sha-<sha>`                     |
+| Manual run on another branch | Refused (nothing runs)                  |
+
+- The `verify` job calls `ci.yml`, and `publish` has `needs: verify`, so a
+  failing test, audit, or image scan blocks the push.
+- **Never `git push --tags`.** The local clone has upstream's tags, and each one
+  would trigger a publish of old code.
+- Upstream uses the same version numbers. If you keep merging from `upstream`,
+  your `v1.43.0` and theirs will differ. A suffix such as `v1.43.0-fork.1` keeps
+  them distinct (it publishes as a prerelease, without `latest`).
+- New GHCR packages are private. To let anyone pull without logging in, set the
+  package to public under the package's settings on GitHub.
+- Actions in `publish-ghcr.yml` are pinned to commit SHAs because the job can
+  write packages.
+- `npm run release` and upstream's `publish.yml` push to Docker Hub and are not
+  used on this fork.
 
 ## Notes
 
@@ -90,7 +118,7 @@ is CI plus branch protection on `master`.
   passes locally and fails in CI, CI is the source of truth.
 - There is no `package-lock.json`, so CI uses `npm install`, not `npm ci`.
 - This repo is a fork of `Wingysam/Christmas-Community`. New pipeline logic
-  lives in new files (`ci.yml`, `dependabot.yml`, `scripts/verify.sh`,
+  lives in new files (`ci.yml`, `publish-ghcr.yml`, `dependabot.yml`, `scripts/verify.sh`,
   `.githooks/`, this doc). Only `publish.yml` and the `verify` line in
   `package.json` were edited, to keep merging from `upstream` easy.
 - Some upstream workflows are gated to `Wingysam/Christmas-Community` and are
