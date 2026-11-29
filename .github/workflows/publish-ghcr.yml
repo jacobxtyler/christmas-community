@@ -1,8 +1,9 @@
 # Publishes this fork's image to GitHub Container Registry:
 #   ghcr.io/<owner>/christmas-community
 #
-# - Push a `v*` tag (e.g. `git push origin v1.43.0`) to publish X.Y.Z, X.Y,
-#   latest, and sha-<commit> tags. Never `git push --tags`: the local clone has
+# - Push a `v*` tag (e.g. `git push origin v1.42.1-1`) to publish the version,
+#   latest, and sha-<commit> tags. Fork versions are `v<upstream>-N`; see
+#   docs/security-pipeline.md. Never `git push --tags`: the local clone has
 #   upstream's tags and every one would trigger a publish.
 # - Run manually ("Run workflow") on master to publish `edge` and sha-<commit>.
 #   Other branches are refused.
@@ -59,6 +60,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
             type=edge,branch=master
             type=sha
 
