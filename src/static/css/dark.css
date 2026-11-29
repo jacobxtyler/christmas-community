@@ -1,0 +1,308 @@
+/*
+ * Dark mode for the default Bulma/Bulmaswatch theme.
+ *
+ * Applies when <html data-theme="dark"> is set. js/theme.js sets that
+ * attribute (dark by default) and powers the navbar toggle, which remembers
+ * the visitor's choice in localStorage.
+ *
+ * It is written for the default Bulma theme (BULMASWATCH=default).
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --dm-bg: #121417;
+  --dm-surface: #1b1e23;
+  --dm-surface-2: #242830;
+  --dm-border: #353a44;
+  --dm-text: #e4e6eb;
+  --dm-text-strong: #ffffff;
+  --dm-text-muted: #9aa0ac;
+  --dm-link: #7cb7ff;
+  --dm-link-hover: #a9d0ff;
+}
+
+:root[data-theme='dark'],
+:root[data-theme='dark'] body {
+  background-color: var(--dm-bg);
+  color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .content h1,
+:root[data-theme='dark'] .content h2,
+:root[data-theme='dark'] .content h3,
+:root[data-theme='dark'] .content h4,
+:root[data-theme='dark'] .content h5,
+:root[data-theme='dark'] .content h6,
+:root[data-theme='dark'] .title,
+:root[data-theme='dark'] strong,
+:root[data-theme='dark'] .label {
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .subtitle,
+:root[data-theme='dark'] .help,
+:root[data-theme='dark'] .has-text-grey,
+:root[data-theme='dark'] .has-text-grey-dark,
+:root[data-theme='dark'] .has-text-grey-light {
+  color: var(--dm-text-muted) !important;
+}
+:root[data-theme='dark']
+  a:not(.button):not(.navbar-item):not(.navbar-link):not(.dropdown-item):not(
+    .pagination-link
+  ):not(.pagination-previous):not(.pagination-next):not(.card-footer-item):not(
+    .card-header-icon
+  ) {
+  color: var(--dm-link);
+}
+:root[data-theme='dark']
+  a:not(.button):not(.navbar-item):not(.navbar-link):not(.dropdown-item):not(
+    .pagination-link
+  ):not(.pagination-previous):not(.pagination-next):not(.card-footer-item):not(
+    .card-header-icon
+  ):hover {
+  color: var(--dm-link-hover);
+}
+:root[data-theme='dark'] hr {
+  background-color: var(--dm-border);
+}
+:root[data-theme='dark'] .content blockquote {
+  background-color: var(--dm-surface);
+  border-left-color: var(--dm-border);
+}
+:root[data-theme='dark'] code,
+:root[data-theme='dark'] pre {
+  background-color: var(--dm-surface-2);
+  color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .navbar,
+:root[data-theme='dark'] .navbar.is-fixed-top {
+  background-color: var(--dm-surface);
+  box-shadow: 0 1px 0 var(--dm-border);
+}
+:root[data-theme='dark'] .navbar-brand .navbar-item,
+:root[data-theme='dark'] .navbar-item,
+:root[data-theme='dark'] .navbar-link {
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] a.navbar-item:hover,
+:root[data-theme='dark'] a.navbar-item.is-active,
+:root[data-theme='dark'] .navbar-link:hover,
+:root[data-theme='dark'] .navbar-item.has-dropdown:hover .navbar-link,
+:root[data-theme='dark'] .navbar-item.has-dropdown.is-active .navbar-link {
+  background-color: var(--dm-surface-2);
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .navbar-burger {
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] .navbar-dropdown {
+  background-color: var(--dm-surface);
+  border-top-color: var(--dm-border);
+}
+:root[data-theme='dark'] .navbar-divider {
+  background-color: var(--dm-border);
+}
+@media screen and (max-width: 1023px) {
+  :root[data-theme='dark'] .navbar-menu {
+    background-color: var(--dm-surface);
+  }
+}
+
+:root[data-theme='dark'] .table {
+  background-color: var(--dm-surface);
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] .table td,
+:root[data-theme='dark'] .table th {
+  border-color: var(--dm-border);
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] .table thead td,
+:root[data-theme='dark'] .table thead th,
+:root[data-theme='dark'] .table tfoot td,
+:root[data-theme='dark'] .table tfoot th {
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .table.is-hoverable tbody tr:not(.is-selected):hover,
+:root[data-theme='dark']
+  .table.is-striped
+  tbody
+  tr:not(.is-selected):nth-child(even) {
+  background-color: var(--dm-surface-2);
+}
+
+:root[data-theme='dark'] .table.has-mobile-cards tr {
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.4),
+    0 0 0 1px var(--dm-border);
+}
+:root[data-theme='dark']
+  .table.has-mobile-cards
+  tr:not(.detail):not(.is-empty):not(.table-footer)
+  td {
+  border-bottom-color: var(--dm-border);
+}
+
+:root[data-theme='dark'] .box,
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .modal-card-body,
+:root[data-theme='dark'] .modal-card-head,
+:root[data-theme='dark'] .modal-card-foot,
+:root[data-theme='dark'] .panel,
+:root[data-theme='dark'] .dropdown-content {
+  background-color: var(--dm-surface);
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] .box {
+  box-shadow:
+    0 0.5em 1em -0.125em rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--dm-border);
+}
+:root[data-theme='dark'] .card {
+  box-shadow:
+    0 0.5em 1em -0.125em rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--dm-border);
+}
+:root[data-theme='dark'] .card-header,
+:root[data-theme='dark'] .card-footer,
+:root[data-theme='dark'] .card-footer-item,
+:root[data-theme='dark'] .modal-card-head,
+:root[data-theme='dark'] .modal-card-foot {
+  border-color: var(--dm-border);
+}
+:root[data-theme='dark'] .card-header-title,
+:root[data-theme='dark'] .modal-card-title {
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .message {
+  background-color: var(--dm-surface);
+}
+:root[data-theme='dark'] .message-body {
+  color: var(--dm-text);
+  border-color: var(--dm-border);
+}
+:root[data-theme='dark'] .notification {
+  background-color: var(--dm-surface-2);
+  color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .input,
+:root[data-theme='dark'] .textarea,
+:root[data-theme='dark'] .select select {
+  background-color: var(--dm-surface-2);
+  border-color: var(--dm-border);
+  color: var(--dm-text-strong);
+  box-shadow: none;
+}
+:root[data-theme='dark'] .input::placeholder,
+:root[data-theme='dark'] .textarea::placeholder {
+  color: var(--dm-text-muted);
+}
+:root[data-theme='dark'] .input:hover,
+:root[data-theme='dark'] .textarea:hover,
+:root[data-theme='dark'] .select select:hover {
+  border-color: #4b5160;
+}
+:root[data-theme='dark'] .input:focus,
+:root[data-theme='dark'] .textarea:focus,
+:root[data-theme='dark'] .select select:focus {
+  border-color: var(--dm-link);
+  box-shadow: 0 0 0 0.125em rgba(124, 183, 255, 0.25);
+}
+:root[data-theme='dark'] .input[disabled],
+:root[data-theme='dark'] .textarea[disabled],
+:root[data-theme='dark'] .select select[disabled] {
+  background-color: var(--dm-surface);
+  color: var(--dm-text-muted);
+}
+:root[data-theme='dark'] .select:not(.is-multiple):not(.is-loading)::after {
+  border-color: var(--dm-link);
+}
+:root[data-theme='dark'] .checkbox:hover,
+:root[data-theme='dark'] .radio:hover {
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .control.has-icons-left .icon,
+:root[data-theme='dark'] .control.has-icons-right .icon {
+  color: var(--dm-text-muted);
+}
+
+:root[data-theme='dark']
+  .button:not([class*='is-primary']):not([class*='is-danger']):not(
+    [class*='is-info']
+  ):not([class*='is-warning']):not([class*='is-success']):not(
+    [class*='is-link']
+  ):not(.is-text):not(.is-ghost):not(.linkButton) {
+  background-color: var(--dm-surface-2);
+  border-color: var(--dm-border);
+  color: var(--dm-text);
+}
+:root[data-theme='dark']
+  .button:not([class*='is-primary']):not([class*='is-danger']):not(
+    [class*='is-info']
+  ):not([class*='is-warning']):not([class*='is-success']):not(
+    [class*='is-link']
+  ):not(.is-text):not(.is-ghost):not(.linkButton):hover {
+  border-color: #4b5160;
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .button.is-text {
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] .button.is-text:hover {
+  background-color: var(--dm-surface-2);
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .linkButton {
+  color: var(--dm-link);
+}
+
+:root[data-theme='dark']
+  .tag:not(body):not([class*='is-primary']):not([class*='is-danger']):not(
+    [class*='is-info']
+  ):not([class*='is-warning']):not([class*='is-success']) {
+  background-color: var(--dm-surface-2);
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] .dropdown-item {
+  color: var(--dm-text);
+}
+:root[data-theme='dark'] a.dropdown-item:hover,
+:root[data-theme='dark'] .dropdown-item.is-active {
+  background-color: var(--dm-surface-2);
+  color: var(--dm-text-strong);
+}
+:root[data-theme='dark'] .dropdown-divider {
+  background-color: var(--dm-border);
+}
+:root[data-theme='dark'] .tabs a {
+  border-bottom-color: var(--dm-border);
+  color: var(--dm-text-muted);
+}
+:root[data-theme='dark'] .tabs li.is-active a,
+:root[data-theme='dark'] .tabs a:hover {
+  border-bottom-color: var(--dm-link);
+  color: var(--dm-link);
+}
+:root[data-theme='dark'] .pagination-link,
+:root[data-theme='dark'] .pagination-previous,
+:root[data-theme='dark'] .pagination-next {
+  background-color: var(--dm-surface-2);
+  border-color: var(--dm-border);
+  color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .modal-background {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+:root[data-theme='dark'] img:not(.emoji):not(.logo-image) {
+  filter: brightness(0.92);
+}
+
+/* Navbar toggle button */
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
