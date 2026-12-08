@@ -1,0 +1,65 @@
+extends layout.pug
+
+mixin itemName(item)
+  if item.url
+    a(href=item.url, rel='noopener noreferrer', target='_blank')= (item.name ? item.name : item.url)
+  else
+    span= item.name
+
+block title
+  h1= lang('PLEDGES_TITLE')
+
+block content
+  if groups.length === 0
+    p= lang('PLEDGES_EMPTY')
+  else
+    .box
+      p.mb-2= lang('PLEDGES_SUMMARY', summary.purchased, summary.total)
+      progress.progress.is-info(value=summary.purchased, max=summary.total || 1)= `${summary.purchased}/${summary.total}`
+    each group in groups
+      - const base = `${_CC.config.base}pledges/${encodeURIComponent(group.user)}`
+      h2.title.is-4
+        a.ugc(href=`${_CC.config.base}wishlist/${encodeURIComponent(group.user)}`)= lang('PLEDGES_FOR_USER', group.user)
+      each item in group.items
+        .box(style=item.purchased ? 'opacity: 0.7;' : undefined)
+          .columns.is-vcentered
+            if item.image
+              .column.is-2
+                figure(style='margin: 0;')
+                  img(src=item.image, style='width: 100%; max-height: 10em; object-fit: contain;')
+            .column
+              p.overflowWrap.ugc
+                if item.purchased
+                  strike
+                    +itemName(item)
+                else
+                  +itemName(item)
+              if item.note
+                p.ugc.has-text-grey= item.note
+            .column.is-narrow
+              form.mb-2(method='POST', action=`${base}/${encodeURIComponent(item.id)}/purchased`)
+                label.checkbox
+                  input.purchased-toggle(type='checkbox', name='purchased', value='true', checked=!!item.purchased)
+                  |  
+                  span= lang('PLEDGES_PURCHASED')
+                span.purchased-save
+                  |  
+                  button.button.is-small(type='submit')= lang('PLEDGES_SAVE')
+              form(method='POST', action=`${base}/${encodeURIComponent(item.id)}/unpledge`, data-confirm=(item.purchased ? lang('PLEDGES_UNPLEDGE_CONFIRM') : undefined))
+                button.button.is-small(type='submit')= lang('WISHLIST_UNPLEDGE')
+      each tomb in group.removed
+        .box(style='opacity: 0.7;')
+          .columns.is-vcentered
+            .column
+              p.overflowWrap.ugc
+                +itemName(tomb)
+              p
+                span.tag.is-warning= lang('PLEDGES_REMOVED')
+                if tomb.purchased
+                  |  
+                  span.tag.is-success= lang('PLEDGES_PURCHASED')
+            .column.is-narrow
+              form(method='POST', action=`${_CC.config.base}pledges/removed/${encodeURIComponent(group.user)}/${encodeURIComponent(tomb.id)}/dismiss`)
+                button.button.is-small(type='submit')= lang('PLEDGES_DISMISS')
+  script(src=`${_CC.config.base}js/confirm.js`)
+  script(src=`${_CC.config.base}js/pledges.js`)

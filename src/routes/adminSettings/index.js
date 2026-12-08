@@ -215,6 +215,9 @@ export default function ({ db, config, ensurePfp }) {
             if (item.pledgedBy === oldName) item.pledgedBy = newName
             if (item.addedBy === oldName) item.addedBy = newName
           }
+          for (const tombstone of user.removedPledges ?? []) {
+            if (tombstone.owner === oldName) tombstone.owner = newName
+          }
           usersBulk.push(user)
         }
 
@@ -373,6 +376,7 @@ export default function ({ db, config, ensurePfp }) {
     const { rows: users } = await db.allDocs({ include_docs: true })
     for (const { doc: user } of users) {
       user.wishlist = []
+      delete user.removedPledges
       usersBulk.push(user)
     }
     await db.bulkDocs(usersBulk)
