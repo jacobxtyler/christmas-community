@@ -133,14 +133,19 @@ git push origin v1.42.1-2  # push ONLY this tag
 - There is no `package-lock.json`, so CI uses `npm install`, not `npm ci`.
 - This repo is a fork of `Wingysam/Christmas-Community`. New pipeline logic
   lives in new files (`ci.yml`, `publish-ghcr.yml`, `dependabot.yml`, `scripts/verify.sh`,
-  `.githooks/`, this doc). Only `publish.yml` and the `verify` line in
-  `package.json` were edited, to keep merging from `upstream` easy.
+  `.githooks/`, this doc). Only `publish.yml`, the `verify` line in
+  `package.json`, the Dockerfile, and the last line of `Dockerstart.sh` were
+  edited, to keep merging from `upstream` easy.
 - Some upstream workflows are gated to `Wingysam/Christmas-Community` and are
   inert on this fork (`contributors.yml`, lint auto-fix).
-- The Dockerfile upgrades the npm bundled in the Node base image, because the
-  app runs `npm` at runtime and the bundled copy has lagged behind security
-  fixes. Dependabot's Docker updates only change the base image tag, so bump the
-  pinned npm version in the Dockerfile too when the image scan flags npm.
+- The published image has no npm. The Dockerfile uses npm to build, then
+  deletes it, because npm's bundled dependencies (for example `tar`) often lag
+  behind security fixes that Trivy flags. This also means the runtime
+  auto-update of `get-product-name` in `src/manager.js` is off
+  (`UPDATE_GPD=false`), and `Dockerstart.sh` starts the app with `node` instead
+  of `npm start`. Scraper updates arrive through Dependabot PRs and releases
+  instead of being pulled live. Setting `UPDATE_GPD=true` on the container does
+  not work, because npm is gone.
 
 ## Gotchas
 
@@ -151,8 +156,7 @@ git push origin v1.42.1-2  # push ONLY this tag
   local images match CI.
 - **`overrides` in `package.json`** force `cross-spawn` to a patched version.
   `get-product-name` (latest) pulls in `child-process-promise`, which depends on
-  a vulnerable `cross-spawn`. The app also runs `npm update get-product-name` at
-  runtime, which honors overrides. Remove the override once upstream fixes it.
+  a vulnerable `cross-spawn`. Remove the override once upstream fixes it.
 - **Trivy supply-chain compromise (March 2026, GHSA-69fq-xp46-6x23).** Trivy
   release 0.69.4, Docker Hub images 0.69.5 and 0.69.6, and every
   `aquasecurity/trivy-action` tag before 0.35.0 were malicious. This repo does

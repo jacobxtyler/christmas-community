@@ -7,4 +7,4 @@ if [ -d /data/db ]; then
   echo "Migrated database"
 fi
 
-exec npm start
+exec node built/manager.js
