@@ -160,7 +160,7 @@ export default function (db) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
       }
 
-      await wishlist.remove(item.id)
+      await wishlist.remove(item.id, { removedBy: req.user._id })
 
       req.flash('success', _CC.lang('WISHLIST_REMOVE_SUCCESS'))
     } catch (error) {

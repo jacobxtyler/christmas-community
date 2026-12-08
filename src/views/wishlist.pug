@@ -162,7 +162,7 @@ block content
                         .control.inline
                           input.inline.button.is-primary(type='submit' value=lang('WISHLIST_PLEDGE_ITEM'))
                   if item.pledgedBy === req.user._id
-                    form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`)
+                    form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`, data-confirm=(item.purchased ? lang('PLEDGES_UNPLEDGE_CONFIRM') : undefined))
                       .field.inline
                         .control.inline
                           input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE'))
@@ -239,7 +239,7 @@ block content
                   .control.inline
                     input.inline.button.is-primary(type='submit' value=lang('WISHLIST_PLEDGE'))
             if item.pledgedBy === req.user._id
-              form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`)
+              form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`, data-confirm=(item.purchased ? lang('PLEDGES_UNPLEDGE_CONFIRM') : undefined))
                 .field.inline
                   .control.inline
                     input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE'))
@@ -293,6 +293,7 @@ block content
         .control
           input.inline.button(type='submit', value=lang('WISHLIST_SUGGEST'), name='suggest')
   script(src=`${_CC.config.base}js/wishlist.js`)
+  script(src=`${_CC.config.base}js/confirm.js`)
 
 block print
   h1 #{req.params.user}'s Wishlist

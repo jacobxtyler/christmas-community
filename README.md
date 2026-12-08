@@ -22,10 +22,12 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **Fixed session expiry.** `SESSION_MAX_AGE` is now a fixed deadline from sign-in, not an idle timeout that renews on use. Sessions created before this change need a fresh sign-in.
 - **Profile picture management.** Users can upload or remove their own picture, and admins can do so for any user. Google sign-in can import the Google photo. See [Profile Pictures](#profile-pictures).
 - **Navbar user menu** opens on click and tap, so it works on touch devices.
+- **My Pledges page.** The user menu links to `/pledges`, which lists every item you have pledged, grouped by whose list it is on. A **Purchased** checkbox tracks what you have already bought, with an "X of Y purchased" summary. The list owner never sees pledge or purchased status. If an item you pledged is removed from someone's list, it stays on your page as "Removed from list" until you dismiss it. Unpledging an item you marked purchased asks for confirmation. Guest users do not have this page.
+- **Dark mode**, on by default. The sun/moon button in the navbar switches between dark and light, and the browser remembers the choice.
 
 ### Security hardening
 
-- Rate limiting on the wishlist, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
+- Rate limiting on the wishlist, pledges, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
 - Dependency fixes: `express` 4.22.3, `marked` 18, and the `child-process-promise` package replaced with Node's built-in `child_process`. The Docker base image and bundled npm are updated.
 - A CI pipeline with dependency audit, tests, Docker build, and Trivy image scanning, plus Dependabot. See [docs/security-pipeline.md](docs/security-pipeline.md).
 
