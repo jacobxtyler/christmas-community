@@ -26,7 +26,8 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 ### Security hardening
 
 - Rate limiting on the wishlist, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
-- Dependency fixes: `express` 4.22.3, `marked` 18, and the `child-process-promise` package replaced with Node's built-in `child_process`. The Docker base image and bundled npm are updated.
+- Dependency fixes: `express` 4.22.3, `marked` 18, and the `child-process-promise` package replaced with Node's built-in `child_process`. The Docker base image is updated (`node:24.23.0-alpine`).
+- **The Docker image has no npm at runtime.** npm is removed after the build because its bundled packages lag behind security fixes. As a result, the container no longer auto-updates the `get-product-name` scraper every hour (`UPDATE_GPD` is fixed to `false`, and setting it to `true` has no effect). Scraper updates ship in new image releases instead. To get a newer scraper, pull the latest image.
 - A CI pipeline with dependency audit, tests, Docker build, and Trivy image scanning, plus Dependabot. See [docs/security-pipeline.md](docs/security-pipeline.md).
 
 ### Build and release
