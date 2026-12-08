@@ -1,7 +1,7 @@
 # Christmas Community
 
-![Docker Pulls](https://img.shields.io/docker/pulls/wingysam/christmas-community?style=for-the-badge)
-![Version](https://img.shields.io/badge/dynamic/json?color=orange&label=Version&query=version&url=https%3A%2F%2Fraw.githubusercontent.com%2FWingysam%2FChristmas-Community%2Fmaster%2Fpackage.json&style=for-the-badge)
+[![Image](https://img.shields.io/badge/Image-ghcr.io-2496ED?style=for-the-badge&logo=docker)](https://github.com/jacobxtyler/christmas-community/pkgs/container/christmas-community)
+![Version](https://img.shields.io/github/v/tag/jacobxtyler/christmas-community?filter=v*-*&sort=semver&include_prereleases&color=orange&label=Version&style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-JavaScript-DDA000?style=for-the-badge)
 ![Runtime](https://img.shields.io/badge/Runtime-Node.JS-68A063?style=for-the-badge)
 [![Discord](https://img.shields.io/discord/1323726693373837363?style=for-the-badge&logo=discord&label=Discord)](https://discord.gg/Dxjh68gFzV)
@@ -35,6 +35,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 ### Build and release
 
 - Images publish to **GHCR** (`ghcr.io/jacobxtyler/christmas-community`) from a `v*` tag, not to Docker Hub. The [Docker](#docker) and [Docker Compose](#docker-compose) examples below and `docker-compose.yml` use this image. `docker-compose.debug.yml` builds from source instead.
+- The admin update notice checks this fork's `package.json`, not upstream's, so it appears once this fork merges a newer upstream release.
 - Fork versions are `v<upstream version>-N`, for example `v1.42.1-1`. N resets to 1 after merging a new upstream release.
 - `npm run verify` runs the full local checks, and a `pre-push` hook runs quick ones. `AGENTS.md` holds the contributor and agent rules.
 
@@ -103,9 +104,10 @@ Unraid users can install Christmas Community by searching for "Christmas Communi
 ## Install
 
 ```sh
-git clone https://github.com/wingysam/Christmas-Community
-cd Christmas-Community
+git clone https://github.com/jacobxtyler/christmas-community
+cd christmas-community
 npm install
+npm run build
 ```
 
 ## Configuration
@@ -143,7 +145,7 @@ TRUST_PROXY=loopback
 RATE_LIMIT_MAX=300
 # Any theme from https://jenil.github.io/bulmaswatch
 BULMASWATCH=default
-# Set to false to disable update notices
+# Set to false to disable update notices (admins see one when this fork's master has a newer upstream version)
 UPDATE_CHECK=true
 # Set to false to disable the profile pictures feature
 PFP=true
@@ -212,6 +214,8 @@ To replace the default snowman profile pictures, replace the files in `src/stati
 ```sh
 npm start
 ```
+
+`npm start` runs the compiled code in `built/`, so run `npm run build` again after changing the source. For development, `npm run dev` rebuilds and restarts on changes.
 
 ## Setup
 

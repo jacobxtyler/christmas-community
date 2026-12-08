@@ -38,7 +38,9 @@ is CI plus branch protection on `master`.
    - No secrets are needed to publish to GHCR; `publish-ghcr.yml` uses the
      built-in `GITHUB_TOKEN`.
    - Upstream's `publish.yml` (Docker Hub) and `version.yml` (automatic version
-     bump) are disabled on this fork. Re-enabling them needs
+     bump) are disabled on this fork. `publish.yml` also skips itself unless
+     the repository owner is `Wingysam`, because it triggers on every tag
+     (remove that `if:` to use it on a fork). Re-enabling them needs
      `DOCKERHUB_USERNAME` (variable), `DOCKERHUB_TOKEN` (secret), and
      `GH_TOKEN_ACTION` (secret, a PAT); `version.yml` also needs a bypass on the
      `master` ruleset because it pushes a commit directly.

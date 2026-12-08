@@ -1,4 +1,3 @@
-/* eslint-env browser */
 document.querySelectorAll('.purchased-toggle').forEach((checkbox) => {
   const form = checkbox.closest('form')
   if (!form) return

@@ -20,7 +20,7 @@ class UpdateNotice {
   async checkUpdates() {
     try {
       const res = await fetch(
-        'https://raw.githubusercontent.com/Wingysam/Christmas-Community/master/package.json',
+        'https://raw.githubusercontent.com/jacobxtyler/christmas-community/master/package.json',
       )
       const data: typeof _CC.packageJson = await res.json()
       this.current = _CC.packageJson.version
