@@ -87,10 +87,45 @@ export class Wishlist {
     return { nonFatalErrors }
   }
 
-  async remove(id) {
+  async remove(id, { removedBy } = {}) {
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
-    this.items.splice(index, 1)
+    const [item] = this.items.splice(index, 1)
+    await this.save()
+
+    const pledger = item.pledgedBy
+    if (
+      pledger &&
+      pledger !== '_CCUNKNOWN' &&
+      pledger !== removedBy &&
+      pledger !== this.username
+    ) {
+      try {
+        const pledgerList = await _CC.wishlistManager.get(pledger)
+        await pledgerList.fetch()
+        pledgerList.doc.removedPledges ??= []
+        pledgerList.doc.removedPledges.push({
+          owner: this.username,
+          id: item.id,
+          name: item.name,
+          url: item.url,
+          image: item.image,
+          note: item.note,
+          purchased: item.purchased === true,
+          removedAt: new Date().toISOString(),
+        })
+        await pledgerList.save()
+      } catch (error) {
+        console.error('Failed to record removed pledge', error)
+      }
+    }
+  }
+
+  async dismissRemovedPledge(owner, id) {
+    await this.fetch()
+    this.doc.removedPledges = (this.doc.removedPledges ?? []).filter(
+      (tombstone) => !(tombstone.owner === owner && tombstone.id === id),
+    )
     await this.save()
   }
 
@@ -103,6 +138,18 @@ export class Wishlist {
   async unpledge(id) {
     const item = await this.get(id)
     item.pledgedBy = undefined
+    delete item.purchased
+    await this.save()
+  }
+
+  async setPurchased(id, user, purchased) {
+    await this.fetch()
+    const item = await this.get(id)
+    if (item.pledgedBy !== user || user === '_CCUNKNOWN') {
+      throw new Error(_CC.lang('PLEDGES_PURCHASED_GUARD'))
+    }
+    if (purchased) item.purchased = true
+    else delete item.purchased
     await this.save()
   }
 

@@ -1,6 +1,6 @@
 # Plan: "My pledged items" page
 
-Status: draft. Branch: `feat/my-pledged-items`.
+Status: in progress. Branch: `feat/my-pledged-items`.
 
 ## Goal
 
@@ -101,8 +101,8 @@ Other languages fall back to English through `Language.ts`.
 
 ## Edge cases
 
-- The recipient deletes a pledged item. It disappears from the page with no
-  notice, even if purchased. (See open questions.)
+- The recipient deletes a pledged item. It stays on the page as "Removed
+  from list" until dismissed (see Decisions).
 - Wishlist cache: `WishlistManager` caches `Wishlist` objects. Call
   `wishlist.fetch()` before mutating, as the existing routes do.
 - Concurrent edits: `Wishlist.save()` already refetches and reports a
@@ -130,18 +130,24 @@ Small edits: `src/routes/index.js` (mount), `navbar.pug` (link),
 `Wishlist.js` (`setPurchased`, plus clearing in `unpledge`), `en-us.ts`
 (strings).
 
-## Open questions
+## Decisions (2026-12-08)
 
-1. When a recipient deletes an item you already bought, should you be told?
-   (v1: no. Later: keep a tombstone or send a notification.)
-2. Should the page show a price total? Prices are free-form scraped
-   strings, so a sum may be wrong. Suggest showing per-item prices only.
-3. Should "purchased" also be togglable from the recipient's list page, or
-   only from `/pledges`?
-4. Should a purchased item block unpledging, or at least ask for
-   confirmation?
-5. Should the feature go upstream to `Wingysam/Christmas-Community`? If so,
-   the strings need to be added to the other language files too.
+1. Removed items: when someone other than the pledger removes a pledged
+   item, a tombstone is appended to the pledger's own user doc
+   (`removedPledges: [{ owner, id, name, url, image, note, purchased,
+removedAt }]`). The pledges page shows it under the recipient as
+   "Removed from list" with a Dismiss button. Admin rename rewrites
+   `owner`; admin "clear wishlists" drops all tombstones.
+2. No prices on the pledges page.
+3. The purchased checkbox appears only on `/pledges`.
+4. Unpledging asks for confirmation only when the item is marked purchased,
+   on both `/pledges` and the wishlist page (`data-confirm` and
+   `js/confirm.js`).
+5. Upstream contribution: not decided. Only `en-us` strings for now.
+
+Unpledging from `/pledges` uses its own route
+(`POST /pledges/:user/:itemId/unpledge`), so it redirects back to the
+pledges page without changing the upstream wishlist route.
 
 ## Steps
 

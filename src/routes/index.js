@@ -16,6 +16,7 @@ import Profile from './profile/index.js'
 import AdminSettings from './adminSettings/index.js'
 import ManifestJson from './manifest.json/index.js'
 import OIDC from './oidc/index.js'
+import Pledges from './pledges/index.js'
 
 export default ({ db, config }) => {
   ;(async () => {
@@ -59,6 +60,7 @@ export default ({ db, config }) => {
   router.use('/confirm-account', ConfirmAccount(db))
 
   router.use('/wishlist', Wishlist(db))
+  router.use('/pledges', Pledges(db))
   router.use('/supported-sites', SupportedSites())
 
   router.use(
