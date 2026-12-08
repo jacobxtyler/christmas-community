@@ -12,6 +12,6 @@ README.md
 LICENSE
 .vscode
 screenshots
-src/static/librarires/bulmaswatch
+src/static/libraries/bulmaswatch
 built
 package-lock.json

@@ -6,6 +6,8 @@ on:
 
 jobs:
   verify:
+    # Upstream's Docker Hub publish. Inert on forks; forks use publish-ghcr.yml.
+    if: github.repository_owner == 'Wingysam'
     uses: ./.github/workflows/ci.yml
 
   publish-app:
