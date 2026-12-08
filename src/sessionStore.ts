@@ -12,6 +12,14 @@ export default class SessionStore extends PouchSession {
     super(db)
   }
 
+  // The parent copies every PouchDB change back into its session cache, to
+  // sync sessions written by other processes. Only this process writes the
+  // sessions database, so each change is its own timed commit echoing back.
+  // When a request updates a session while that commit is in flight, the echo
+  // overwrites the newer data with the older snapshot (for example, dropping
+  // an OIDC state that was just issued). The cache is the source of truth.
+  _subscribe() {}
+
   get(sid, callback: (err?: Error, session?: object) => void = () => {}) {
     return super.get(sid, (err, storedSession) => {
       if (err || !storedSession) return callback(err)
