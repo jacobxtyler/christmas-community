@@ -62,8 +62,8 @@ is CI plus branch protection on `master`.
 - **ESLint and Prettier**: style and obvious code errors.
 - **`npm test`**: builds with `tsc`, then runs `node --test` over `test/`.
 - **`npm audit --omit=dev --audit-level=high`**: known vulnerabilities in
-  production dependencies. Locally this runs via `scripts/audit.sh`, which
-  resolves dependencies fresh, like CI.
+  production dependencies, as pinned by `package-lock.json`. Locally this runs
+  via `scripts/audit.sh`.
 - **Dependency review**: blocks a PR that adds a dependency with a high-severity
   advisory.
 - **Trivy image scan**: fixable HIGH or CRITICAL vulnerabilities in the final
@@ -130,7 +130,12 @@ git push origin v1.42.1-2  # push ONLY this tag
 
 - Local Node may differ from CI. The Dockerfile and CI use Node 24. If a check
   passes locally and fails in CI, CI is the source of truth.
-- There is no `package-lock.json`, so CI uses `npm install`, not `npm ci`.
+- `package-lock.json` is committed. CI and the Dockerfile use `npm ci`, so they
+  install exactly the pinned versions and fail if the lockfile is out of sync
+  with `package.json`. Dependency versions change only through a commit, usually
+  a Dependabot PR. Upstream ignores its lockfile, so this file never conflicts
+  on merge, but after merging an upstream change to `package.json`, run
+  `npm install` and commit the updated lockfile.
 - This repo is a fork of `Wingysam/Christmas-Community`. New pipeline logic
   lives in new files (`ci.yml`, `publish-ghcr.yml`, `dependabot.yml`, `scripts/verify.sh`,
   `.githooks/`, this doc). Only `publish.yml`, the `verify` line in
@@ -149,11 +154,13 @@ git push origin v1.42.1-2  # push ONLY this tag
 
 ## Gotchas
 
-- **No lockfile means CI resolves fresh versions.** `package-lock.json` is
-  gitignored, so a local `node_modules` or lockfile can hide a vulnerability
-  that CI (and published images) will see. `scripts/audit.sh` resolves from the
-  registry in a temp directory, and `.dockerignore` excludes the lockfile so
-  local images match CI.
+- **Change dependencies with npm, not by hand.** Edit `package.json` through
+  `npm install <pkg>` or `npm uninstall <pkg>` so the lockfile updates with
+  it. A hand edit without `npm install` makes `npm ci` fail in CI and in the
+  Docker build.
+- **Scraper fixes are not automatic.** `get-product-name` is pinned in the
+  lockfile like everything else, so site fixes reach the image only when a
+  Dependabot PR bumps it and a release is tagged.
 - **`overrides` in `package.json`** force `cross-spawn` to a patched version.
   `get-product-name` (latest) pulls in `child-process-promise`, which depends on
   a vulnerable `cross-spawn`. Remove the override once upstream fixes it.

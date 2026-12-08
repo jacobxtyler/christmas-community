@@ -17,10 +17,11 @@ ENV UPDATE_GPD=false
 WORKDIR /usr/src/app
 
 COPY . .
-RUN npm install --silent && \
+# npm ci installs exactly what package-lock.json pins and fails if it is out
+# of sync with package.json. prune then drops dev dependencies.
+RUN npm ci --silent && \
     npm run build && \
-    rm -rf node_modules && \
-    npm install --production --silent && \
+    npm prune --omit=dev --silent && \
     npm cache clean --force && \
     mkdir -p /data/dbs && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx

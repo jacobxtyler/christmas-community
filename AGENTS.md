@@ -22,6 +22,8 @@ or release behavior. It describes the full flow and which checks run where.
 - Do not add third-party actions or tools for security scanning without
   checking for advisories first. Trivy is run from a digest-pinned image, not
   `aquasecurity/trivy-action`.
+- `package-lock.json` is committed. Change dependencies with `npm install` /
+  `npm uninstall` and commit the lockfile with `package.json`.
 - Never commit secrets or `.env` files. Docker Hub credentials live in GitHub
   secrets only.
 - This is a fork of `Wingysam/Christmas-Community` (remote `upstream`). Put new
