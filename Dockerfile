@@ -1,10 +1,6 @@
-FROM node:24.22.3-alpine
+FROM node:24.23.0-alpine
 
 RUN apk --no-cache add curl
-
-# The npm bundled in the node base image can lag behind security fixes
-# (undici, brace-expansion). The app runs npm at runtime, so keep it current.
-RUN npm install -g npm@11.21.3 && npm cache clean --force
 
 ENV PORT=80
 ENV DB_EXPOSE_PORT=8080
@@ -12,6 +8,11 @@ ENV DB_PREFIX=/data/dbs/
 ENV DB_LOG_FILE=/dev/null
 
 ENV SECRET_DIRNAME=/data
+
+# npm is only needed to build. The runtime auto-update of get-product-name
+# (src/manager.js) is turned off, so npm and its bundled tar can be removed
+# from the final image. Scraper updates ship through Dependabot and releases.
+ENV UPDATE_GPD=false
 
 WORKDIR /usr/src/app
 
@@ -21,7 +22,8 @@ RUN npm install --silent && \
     rm -rf node_modules && \
     npm install --production --silent && \
     npm cache clean --force && \
-    mkdir -p /data/dbs
+    mkdir -p /data/dbs && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 EXPOSE 80
 
