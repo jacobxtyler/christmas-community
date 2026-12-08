@@ -1,5 +1,6 @@
 FROM node:24.23.0-alpine
 
+# get-product-name shells out to curl for some sites (Best Buy, Lowe's).
 RUN apk --no-cache add curl
 
 ENV PORT=80

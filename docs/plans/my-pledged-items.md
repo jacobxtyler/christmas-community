@@ -1,6 +1,6 @@
 # Plan: "My pledged items" page
 
-Status: in progress. Branch: `feat/my-pledged-items`.
+Status: done. Merged in #17 (`feat/my-pledged-items`).
 
 ## Goal
 

@@ -1,11 +1,11 @@
-version: '2.1'
-
 services:
   christmas-community:
-    image: christmas-community
-    build: .
+    image: ghcr.io/jacobxtyler/christmas-community:latest
     environment:
       NODE_ENV: production
       SESSION_MAX_AGE: '${SESSION_MAX_AGE:-604800000}'
+    volumes:
+      - ./data:/data
     ports:
       - 80:80
+    restart: unless-stopped

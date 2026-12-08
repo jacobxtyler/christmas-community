@@ -1,7 +1,7 @@
 # Christmas Community
 
-![Docker Pulls](https://img.shields.io/docker/pulls/wingysam/christmas-community?style=for-the-badge)
-![Version](https://img.shields.io/badge/dynamic/json?color=orange&label=Version&query=version&url=https%3A%2F%2Fraw.githubusercontent.com%2FWingysam%2FChristmas-Community%2Fmaster%2Fpackage.json&style=for-the-badge)
+[![Image](https://img.shields.io/badge/Image-ghcr.io-2496ED?style=for-the-badge&logo=docker)](https://github.com/jacobxtyler/christmas-community/pkgs/container/christmas-community)
+![Version](https://img.shields.io/github/v/tag/jacobxtyler/christmas-community?filter=v*-*&sort=semver&include_prereleases&color=orange&label=Version&style=for-the-badge)
 ![Language](https://img.shields.io/badge/Language-JavaScript-DDA000?style=for-the-badge)
 ![Runtime](https://img.shields.io/badge/Runtime-Node.JS-68A063?style=for-the-badge)
 [![Discord](https://img.shields.io/discord/1323726693373837363?style=for-the-badge&logo=discord&label=Discord)](https://discord.gg/Dxjh68gFzV)
@@ -27,14 +27,15 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 
 ### Security hardening
 
-- Rate limiting on the wishlist, pledges, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
+- Rate limiting on the login, logout, OIDC, API, wishlist, pledges, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
 - Dependency fixes: `express` 4.22.3, `marked` 18, and the `child-process-promise` package replaced with Node's built-in `child_process`. The Docker base image is updated (`node:24.23.0-alpine`).
 - **The Docker image has no npm at runtime.** npm is removed after the build because its bundled packages lag behind security fixes. As a result, the container no longer auto-updates the `get-product-name` scraper every hour (`UPDATE_GPD` is fixed to `false`, and setting it to `true` has no effect). Scraper updates ship in new image releases instead. To get a newer scraper, pull the latest image.
 - A CI pipeline with dependency audit, tests, Docker build, and Trivy image scanning, plus Dependabot. See [docs/security-pipeline.md](docs/security-pipeline.md).
 
 ### Build and release
 
-- Images publish to **GHCR** (`ghcr.io/jacobxtyler/christmas-community`) from a `v*` tag, not to Docker Hub.
+- Images publish to **GHCR** (`ghcr.io/jacobxtyler/christmas-community`) from a `v*` tag, not to Docker Hub. The [Docker](#docker) and [Docker Compose](#docker-compose) examples below and `docker-compose.yml` use this image. `docker-compose.debug.yml` builds from source instead.
+- The admin update notice checks this fork's `package.json`, not upstream's, so it appears once this fork merges a newer upstream release.
 - Fork versions are `v<upstream version>-N`, for example `v1.42.1-1`. N resets to 1 after merging a new upstream release.
 - `npm run verify` runs the full local checks, and a `pre-push` hook runs quick ones. `AGENTS.md` holds the contributor and agent rules.
 
@@ -64,17 +65,16 @@ If you want put Christmas Community on a subdirectory, such as `/christmas-commu
 ## Docker
 
 ```
-docker run --detach --name christmas-community -p 80:80 --restart always wingysam/christmas-community
+docker run --detach --name christmas-community -p 80:80 -v ./data:/data --restart always ghcr.io/jacobxtyler/christmas-community
 ```
 
 ## Docker Compose
 
 ```yml
 ---
-version: '3'
 services:
   christmas-community:
-    image: wingysam/christmas-community
+    image: ghcr.io/jacobxtyler/christmas-community
     volumes:
       - ./data:/data
     ports:
@@ -104,9 +104,10 @@ Unraid users can install Christmas Community by searching for "Christmas Communi
 ## Install
 
 ```sh
-git clone https://github.com/wingysam/Christmas-Community
-cd Christmas-Community
+git clone https://github.com/jacobxtyler/christmas-community
+cd christmas-community
 npm install
+npm run build
 ```
 
 ## Configuration
@@ -140,11 +141,11 @@ SHORT_TITLE=Christmas
 ROOT_URL=/
 # Where to trust the X-Forwarded-For header from. Defaults to "loopback". Useful for proxying to docker.
 TRUST_PROXY=loopback
-# Max requests per client IP per 15 minutes to the wishlist, profile, and admin settings routes
+# Max requests per client IP per 15 minutes to the login, OIDC, API, wishlist, pledges, profile, and admin settings routes
 RATE_LIMIT_MAX=300
 # Any theme from https://jenil.github.io/bulmaswatch
 BULMASWATCH=default
-# Set to false to disable update notices
+# Set to false to disable update notices (admins see one when this fork's master has a newer upstream version)
 UPDATE_CHECK=true
 # Set to false to disable the profile pictures feature
 PFP=true
@@ -213,6 +214,8 @@ To replace the default snowman profile pictures, replace the files in `src/stati
 ```sh
 npm start
 ```
+
+`npm start` runs the compiled code in `built/`, so run `npm run build` again after changing the source. For development, `npm run dev` rebuilds and restarts on changes.
 
 ## Setup
 

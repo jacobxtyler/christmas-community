@@ -38,7 +38,9 @@ is CI plus branch protection on `master`.
    - No secrets are needed to publish to GHCR; `publish-ghcr.yml` uses the
      built-in `GITHUB_TOKEN`.
    - Upstream's `publish.yml` (Docker Hub) and `version.yml` (automatic version
-     bump) are disabled on this fork. Re-enabling them needs
+     bump) are disabled on this fork. `publish.yml` also skips itself unless
+     the repository owner is `Wingysam`, because it triggers on every tag
+     (remove that `if:` to use it on a fork). Re-enabling them needs
      `DOCKERHUB_USERNAME` (variable), `DOCKERHUB_TOKEN` (secret), and
      `GH_TOKEN_ACTION` (secret, a PAT); `version.yml` also needs a bypass on the
      `master` ruleset because it pushes a commit directly.
@@ -72,7 +74,7 @@ is CI plus branch protection on `master`.
 - **CodeQL**: static analysis of the JavaScript and TypeScript source. Its
   `js/missing-rate-limiting` rule is satisfied by `src/middlewares/rateLimit.js`
   (`express-rate-limit`), applied with `router.use(rateLimit)` at the top of the api, login, logout, OIDC,
-  wishlist, profile, and admin settings routers. New routers that hit the
+  wishlist, pledges, profile, and admin settings routers. New routers that hit the
   database or filesystem should do the same.
 - **Dependabot**: opens PRs to keep dependencies current. Its PRs go through the
   same required checks as any other PR.
@@ -138,9 +140,15 @@ git push origin v1.42.1-2  # push ONLY this tag
   `npm install` and commit the updated lockfile.
 - This repo is a fork of `Wingysam/Christmas-Community`. New pipeline logic
   lives in new files (`ci.yml`, `publish-ghcr.yml`, `dependabot.yml`, `scripts/verify.sh`,
-  `.githooks/`, this doc). Only `publish.yml`, the `verify` line in
-  `package.json`, the Dockerfile, and the last line of `Dockerstart.sh` were
-  edited, to keep merging from `upstream` easy.
+  `.githooks/`, this doc). Of upstream's pipeline files, only `publish.yml`,
+  the `verify` line in `package.json`, the Dockerfile, `.dockerignore`, the
+  compose files, and the last line of `Dockerstart.sh` were edited, to keep
+  merging from `upstream` easy.
+- `docker-compose.yml` pulls the published GHCR image. `docker-compose.debug.yml`
+  builds from the working tree and exposes the Node inspector on port 9229.
+- Upstream's `lint.yml` still uses Node 22 and `actions/setup-node@v1`. It is
+  left as is to avoid merge conflicts; ESLint and Prettier do not depend on
+  the Node version.
 - Some upstream workflows are gated to `Wingysam/Christmas-Community` and are
   inert on this fork (`contributors.yml`, lint auto-fix).
 - The published image has no npm. The Dockerfile uses npm to build, then
