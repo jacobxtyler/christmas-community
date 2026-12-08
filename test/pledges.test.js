@@ -22,12 +22,15 @@ function item(id, name, extra = {}) {
 
 function seedUsers(lists) {
   const hash = bcrypt.hashSync(password)
+  // Seed a picture so the server's startup ensurePfp pass has nothing to
+  // write. Otherwise it races with the test's own writes and causes conflicts.
+  const pfp = { default: '1.jpg' }
   return [
-    { _id: 'admin', admin: true, password: hash, wishlist: [] },
-    { _id: member, password: hash, wishlist: lists[member] ?? [] },
-    { _id: 'bob', password: hash, wishlist: lists.bob ?? [] },
-    { _id: 'carol', password: hash, wishlist: lists.carol ?? [] },
-    { _id: 'dave', password: hash, wishlist: lists.dave ?? [] },
+    { _id: 'admin', admin: true, password: hash, pfp, wishlist: [] },
+    { _id: member, password: hash, pfp, wishlist: lists[member] ?? [] },
+    { _id: 'bob', password: hash, pfp, wishlist: lists.bob ?? [] },
+    { _id: 'carol', password: hash, pfp, wishlist: lists.carol ?? [] },
+    { _id: 'dave', password: hash, pfp, wishlist: lists.dave ?? [] },
   ]
 }
 
