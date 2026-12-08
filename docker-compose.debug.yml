@@ -1,8 +1,6 @@
-version: '2.1'
-
 services:
   christmas-community:
-    image: christmas-community
+    image: christmas-community:debug
     build: .
     environment:
       NODE_ENV: development
@@ -10,4 +8,4 @@ services:
     ports:
       - 80:80
       - 9229:9229
-    command: node --inspect=0.0.0.0:9229 src/index.js
+    command: node --inspect=0.0.0.0:9229 built/index.js

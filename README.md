@@ -27,14 +27,14 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 
 ### Security hardening
 
-- Rate limiting on the wishlist, pledges, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
+- Rate limiting on the login, logout, OIDC, API, wishlist, pledges, profile, and admin settings routes (`RATE_LIMIT_MAX`, default 300 requests per 15 minutes per IP).
 - Dependency fixes: `express` 4.22.3, `marked` 18, and the `child-process-promise` package replaced with Node's built-in `child_process`. The Docker base image is updated (`node:24.23.0-alpine`).
 - **The Docker image has no npm at runtime.** npm is removed after the build because its bundled packages lag behind security fixes. As a result, the container no longer auto-updates the `get-product-name` scraper every hour (`UPDATE_GPD` is fixed to `false`, and setting it to `true` has no effect). Scraper updates ship in new image releases instead. To get a newer scraper, pull the latest image.
 - A CI pipeline with dependency audit, tests, Docker build, and Trivy image scanning, plus Dependabot. See [docs/security-pipeline.md](docs/security-pipeline.md).
 
 ### Build and release
 
-- Images publish to **GHCR** (`ghcr.io/jacobxtyler/christmas-community`) from a `v*` tag, not to Docker Hub.
+- Images publish to **GHCR** (`ghcr.io/jacobxtyler/christmas-community`) from a `v*` tag, not to Docker Hub. The [Docker](#docker) and [Docker Compose](#docker-compose) examples below and `docker-compose.yml` use this image. `docker-compose.debug.yml` builds from source instead.
 - Fork versions are `v<upstream version>-N`, for example `v1.42.1-1`. N resets to 1 after merging a new upstream release.
 - `npm run verify` runs the full local checks, and a `pre-push` hook runs quick ones. `AGENTS.md` holds the contributor and agent rules.
 
@@ -64,17 +64,16 @@ If you want put Christmas Community on a subdirectory, such as `/christmas-commu
 ## Docker
 
 ```
-docker run --detach --name christmas-community -p 80:80 --restart always wingysam/christmas-community
+docker run --detach --name christmas-community -p 80:80 -v ./data:/data --restart always ghcr.io/jacobxtyler/christmas-community
 ```
 
 ## Docker Compose
 
 ```yml
 ---
-version: '3'
 services:
   christmas-community:
-    image: wingysam/christmas-community
+    image: ghcr.io/jacobxtyler/christmas-community
     volumes:
       - ./data:/data
     ports:
@@ -140,7 +139,7 @@ SHORT_TITLE=Christmas
 ROOT_URL=/
 # Where to trust the X-Forwarded-For header from. Defaults to "loopback". Useful for proxying to docker.
 TRUST_PROXY=loopback
-# Max requests per client IP per 15 minutes to the wishlist, profile, and admin settings routes
+# Max requests per client IP per 15 minutes to the login, OIDC, API, wishlist, pledges, profile, and admin settings routes
 RATE_LIMIT_MAX=300
 # Any theme from https://jenil.github.io/bulmaswatch
 BULMASWATCH=default
